@@ -156,7 +156,8 @@ td select:hover{border-color:var(--line)}
 .sh-head b{color:var(--acc)}
 .sh-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-top:1px solid #eef3f6;font-size:15px}
 .sh-row .d{font-weight:700;min-width:84px}
-.sh-row .f{flex:1}
+.sh-row .f{flex:1;min-width:0}
+.sh-rem{width:100%;box-sizing:border-box;margin-top:4px;font-size:14px;padding:4px 6px}
 .sh-tag{font-size:12px;color:#a35a00}
 .sg-item{display:block;width:100%;box-sizing:border-box;text-align:left;margin-top:8px;padding:9px 12px;border:1px solid rgba(190,207,222,.9);border-radius:10px;background:rgba(255,255,255,.7);color:inherit;font:inherit;font-family:'Times New Roman',Times,serif;cursor:pointer}
 .sg-item:hover,.sg-item:active{background:rgba(27,79,138,.08);box-shadow:none;transform:none}
@@ -260,6 +261,7 @@ td select:hover{border-color:var(--line)}
   <div class="menu-group">
     <button class="alt" id="googleSignInBtn" onclick="googleSignIn()">Sign in with Google</button>
     <button class="alt" id="googleLoadBtn" onclick="loadFromGoogleDrive()" disabled>Load from Google Drive</button>
+    <button class="alt" onclick="testLoginHelper()">🔧 Test login helper</button>
     <div class="note" id="googleStatus" aria-live="polite">Google Drive not connected</div>
   </div>
   <div class="menu-caption">Your data</div>
@@ -316,6 +318,7 @@ const DEF={
 const NAMES={court:"Court",type:"Type",forr:"For"};
 const listCmp=(a,b)=>String(a).localeCompare(String(b),undefined,{sensitivity:"base",numeric:true});
 // Type and For options are always kept in A-Z order (Court keeps the order you set).
+function touchLists(){S.listsAt=Date.now()}
 function sortLists(l){if(l){["type","forr"].forEach(k=>{if(Array.isArray(l[k]))l[k]=l[k].slice().sort(listCmp)})}return l}
 sortLists(DEF);
 const K="causelist_v1",CK="causelist_cases_v1",SK="causelist_days_v1";
@@ -341,6 +344,7 @@ function load(){
   try{S=JSON.parse(localStorage.getItem(K))}catch(e){S=null}
   if(!S||!Array.isArray(S.rows)||S.rows.length===0)S={title:(S&&S.title)||"Cause List",date:(S&&S.date)||today(),place:(S&&S.place)||"",rows:[blank()],lists:(S&&S.lists)||JSON.parse(JSON.stringify(DEF))};
   S.lists=sortLists(Object.assign({},DEF,S.lists||{}));
+  if(!S.listsAt){S.listsAt=JSON.stringify(sortLists(JSON.parse(JSON.stringify(DEF))))===JSON.stringify(S.lists)?0:1;}   // lists already customised on this device count as the account's version
   try{CASES=JSON.parse(localStorage.getItem(CK))}catch(e){CASES=null}
   // Start with an empty case-memory list; no sample names or case details are bundled.
   if(!Array.isArray(CASES))CASES=[];
@@ -459,12 +463,15 @@ function cbShow(el,q){
       return score(b)-score(a)||a.index-b.index;
     });
   const items=ranked.map(x=>x.value);
+  cb.custom=-1;
+  const typed=String(q||"").trim();
+  if(typed&&!L.some(o=>nz(o)===n)){cb.custom=items.length;items.push(typed);}
   cb.el=el;cb.items=items;
   if(!items.length){cbHide();cb.sel=-1;return}
   const cur=S.rows[+el.dataset.i][el.dataset.k];
   cb.sel=n?0:items.indexOf(cur);
   cbBox.setAttribute("role","listbox");
-  cbBox.innerHTML=items.map((o,j)=>`<div role="option" aria-selected="${j===cb.sel}" onmousedown="event.preventDefault();cbPick(${j},false)">${esc(o)}</div>`).join("");
+  cbBox.innerHTML=items.map((o,j)=>`<div role="option" aria-selected="${j===cb.sel}" onmousedown="event.preventDefault();cbPick(${j},false)">${j===cb.custom?'✎ Use “'+esc(o)+'” <span class="note">(custom, not added to list)</span>':esc(o)}</div>`).join("");
   cbBox.style.display="block";
   el.setAttribute("aria-autocomplete","list");
   el.setAttribute("aria-expanded","true");
@@ -483,7 +490,7 @@ function cbCommit(el){
   if(!v){cbSet(el,"");return true}
   const m=cbList(el).find(o=>nz(o)===nz(v));
   if(m){cbSet(el,m);return true}
-  return false;
+  cbSet(el,v);return true;   // not in the list: keep what was typed for this row only (the list itself is not changed)
 }
 function cbPick(n,go){
   const el=cb.el,c=cb.items[n];if(!el||c===undefined)return;
@@ -505,7 +512,7 @@ function cbKey(e){
     // Enter confirms the highlighted suggestion (or the exact typed option).
     if(cbOpen()&&cb.sel>=0){cbPick(cb.sel,true);return}
     if(cbCommit(el)){cbHide();nav(el)}
-    else toast("No matching option — use 'Edit dropdown lists' to add it");
+    else toast("Could not set that value");
     return;
   }
   if(e.key==="Tab"&&cbOpen()&&el.value.trim()&&cb.sel>=0){cbSet(el,cb.items[cb.sel]);return}
@@ -582,7 +589,13 @@ function sortCourt(){
     .map(item=>item.row);
   persist();render();toast("Sorted in Court list order");
 }
-["title","date","place"].forEach(id=>$(id).addEventListener("input",e=>{S[id]=e.target.value;$("pTitle").textContent=S.title;$("pSub").textContent=[fmtDate(S.date),S.place].filter(Boolean).join(" — ");persist()}));
+["title","place"].forEach(id=>$(id).addEventListener("input",e=>{S[id]=e.target.value;$("pTitle").textContent=S.title;$("pSub").textContent=[fmtDate(S.date),S.place].filter(Boolean).join(" — ");persist()}));
+
+$("date").addEventListener("change",e=>{
+  const v=e.target.value;
+  if(!v){e.target.value=S.date;return}
+  switchToDate(v);
+});
 
 /* ---------- case memory ---------- */
 const nz=s=>String(s||"").trim().toLowerCase();
@@ -613,7 +626,7 @@ function remember(i){
   if(!r||!(nz(r.no)||nz(r.p1)||nz(r.p2)))return;
   let c=findCaseForRow(r,i);
   if(!c){c={id:uid()};CASES.push(c)}
-  const next={court:r.court,type:r.type,no:r.no.trim(),p1:r.p1.trim(),p2:r.p2.trim(),forr:r.forr||"",rem:r.rem||""};
+  const next={court:r.court,type:r.type,no:r.no.trim(),p1:r.p1.trim(),p2:r.p2.trim()};
   const changed=Object.keys(next).some(k=>c[k]!==next[k]);
   Object.assign(c,next);
   if(changed||!c.updated)c.updated=Date.now();
@@ -675,17 +688,17 @@ function searchCaseHistory(q){
   const recs=[],seen=new Set();
   const rk=(date,r)=>date+"|"+[r.court,r.type,r.no,r.p1,r.p2,r.forr].map(nz).join("|");
   const d=days();
-  Object.keys(d).forEach(date=>(d[date].rows||[]).forEach(r=>{
+  Object.keys(d).forEach(date=>(d[date].rows||[]).forEach((r,idx)=>{
     if(!r||!(r.no||r.p1||r.p2))return;
-    seen.add(rk(date,r));recs.push({date,r,saved:true,place:d[date].place||""});
+    seen.add(rk(date,r));recs.push({date,r,idx,saved:true,place:d[date].place||""});
   }));
-  (S&&S.rows||[]).forEach(r=>{
+  (S&&S.rows||[]).forEach((r,idx)=>{
     if(!r||!(r.no||r.p1||r.p2)||!S.date)return;
     if(seen.has(rk(S.date,r)))return;
-    recs.push({date:S.date,r,saved:false,place:S.place||""});
+    recs.push({date:S.date,r,idx,saved:false,place:S.place||""});
   });
   const hit=x=>{
-    const hay=nz([x.r.no,x.r.p1,x.r.p2,x.r.type,x.r.court,x.r.forr,x.r.rem,x.r.p1+" vs "+x.r.p2].join(" "));
+    const hay=nz([x.r.no,x.r.p1,x.r.p2,x.r.type,x.r.court,x.r.p1+" vs "+x.r.p2].join(" "));
     const hayA=srchAln(hay);
     return words.every(w=>hay.includes(w)||(srchAln(w)&&hayA.includes(srchAln(w))));
   };
@@ -725,8 +738,26 @@ function openCaseDetail(i){
   const h=grp.head,n=grp.list.length,first=grp.list[n-1].date,last=grp.list[0].date;
   $("srchDetailBox").innerHTML=`<div class="panel-head"><h3>Case history</h3><button class="alt panel-close" onclick="closeCaseDetail()" aria-label="Close case details">✕ Close</button></div>
     <div class="sh-case" style="margin-top:0"><div class="sh-head"><b>${esc([h.type,h.no].filter(Boolean).join(" "))}</b> — ${esc(h.p1)}${h.p2?" vs "+esc(h.p2):""}<div class="note">${n} listing${n>1?"s":""} · ${fmtDate(first)}${n>1?" to "+fmtDate(last):""}</div></div>`+
-    grp.list.map(x=>`<div class="sh-row"><span class="d">${fmtDate(x.date)}</span><span class="f">${x.r.forr?"For: <b>"+esc(x.r.forr)+"</b>":'<span class="note">For: —</span>'}${x.r.court?' <span class="note">· Court '+esc(x.r.court)+'</span>':""}${x.r.rem?'<div class="note">'+esc(x.r.rem)+'</div>':""}</span>${x.saved?`<button class="alt" onclick="openDayFromSearch('${x.date}')">Open day</button>`:'<span class="sh-tag">current, not saved</span>'}</div>`).join("")+`</div>`;
+    grp.list.map((x,j)=>`<div class="sh-row"><span class="d">${fmtDate(x.date)}</span><span class="f">${x.r.forr?"For: <b>"+esc(x.r.forr)+"</b>":'<span class="note">For: —</span>'}${x.r.court?' <span class="note">· Court '+esc(x.r.court)+'</span>':""}<input class="sh-rem" placeholder="Remarks…" value="${esc(x.r.rem||"")}" onchange="saveHistRemark(${i},${j},this.value)"></span>${x.saved?`<button class="alt" onclick="openDayFromSearch('${x.date}')">Open day</button>`:'<span class="sh-tag">current, not saved</span>'}</div>`).join("")+`</div>`;
   $("srchDetail").classList.add("show");$("srchDetail").scrollTop=0;
+}
+// Remarks typed in the history popup are saved into that listing (saved day or current list) and synced.
+function saveHistRemark(i,j,val){
+  const x=srchGroups[i]&&srchGroups[i].list[j];if(!x)return;
+  val=String(val||"").replace(/[\r\n]+/g," ").trim();
+  const same=(a,b)=>a&&b&&["court","type","no","p1","p2","forr"].every(k=>nz(a[k])===nz(b[k]));
+  if(x.saved){
+    const d=days(),row=d[x.date]&&d[x.date].rows&&d[x.date].rows[x.idx];
+    if(!row){toast("Could not find that listing");return}
+    row.rem=val;d[x.date].updatedAt=new Date().toISOString();
+    try{localStorage.setItem(SK,JSON.stringify(d))}catch(e){}
+    if(S.date===x.date&&same(S.rows[x.idx],row)){S.rows[x.idx].rem=val;persist();render();}
+    scheduleDriveAutosave();
+  }else{
+    const row=S.rows[x.idx];if(!row){toast("Could not find that listing");return}
+    row.rem=val;persist();render();
+  }
+  x.r.rem=val;toast("Remarks saved");
 }
 function closeCaseDetail(){$("srchDetail").classList.remove("show")}
 function openDayFromSearch(k){closeCaseDetail();closeSearch();openDay(k)}
@@ -762,10 +793,10 @@ function renderLists(){
 function saveList(k){
   historyCheckpoint();
   S.lists[k]=$("ls_"+k).value.split("\n").map(s=>s.trim()).filter(Boolean);
-  sortLists(S.lists);
+  sortLists(S.lists);touchLists();
   persist();const sc=window.scrollY;render();$("lists").classList.add("show");window.scrollTo(0,sc);toast(NAMES[k]+" list updated");
 }
-function resetLists(){historyCheckpoint();S.lists=sortLists(JSON.parse(JSON.stringify(DEF)));persist();render();$("lists").classList.add("show")}
+function resetLists(){historyCheckpoint();S.lists=sortLists(JSON.parse(JSON.stringify(DEF)));touchLists();persist();render();$("lists").classList.add("show")}
 
 /* ---------- saved days ---------- */
 const days=()=>{try{return JSON.parse(localStorage.getItem(SK))||{}}catch(e){return {}}};
@@ -780,10 +811,30 @@ function saveDay(){
   const d=days();d[S.date]={title:S.title,date:S.date,place:S.place,rows:JSON.parse(JSON.stringify(S.rows)),updatedAt:new Date().toISOString()};
   localStorage.setItem(SK,JSON.stringify(d));renderSaved();scheduleDriveAutosave();toast("Saved for "+fmtDate(S.date));
 }
-function openDay(k){
-  const d=days()[k];if(!d)return;
+/* The date is the anchor: one list per date, whether it is opened from the calendar or from Saved days. */
+const listHasContent=rows=>(rows||[]).some(r=>r&&[r.court,r.type,r.no,r.p1,r.p2,r.forr,r.rem].some(v=>nz(v)));
+function stashCurrentDay(){
+  if(!S.date||!listHasContent(S.rows))return false;
+  S.rows.forEach((_,i)=>remember(i));
+  const d=days();
+  d[S.date]={title:S.title,date:S.date,place:S.place,rows:JSON.parse(JSON.stringify(S.rows)),updatedAt:new Date().toISOString()};
+  try{localStorage.setItem(SK,JSON.stringify(d))}catch(e){}
+  return true;
+}
+function switchToDate(k,quiet){
+  if(!k||k===S.date)return;
   historyCheckpoint();
-  S.title=d.title;S.date=d.date;S.place=d.place;S.rows=d.rows&&d.rows.length?d.rows:[blank()];persist();render();
+  const kept=stashCurrentDay();                       // never lose the list being left
+  const d=days()[k];
+  if(d){S.title=d.title;S.date=d.date||k;S.place=d.place;S.rows=d.rows&&d.rows.length?JSON.parse(JSON.stringify(d.rows)):[blank()];}
+  else{S.date=k;S.rows=[blank()];}                   // no list for this date yet: start it (title/place carried over)
+  persist();render();renderSaved();
+  if(kept)scheduleDriveAutosave();
+  if(!quiet)toast(d?"Opened "+fmtDate(k):"New list for "+fmtDate(k));
+}
+function openDay(k){
+  if(!days()[k])return;
+  switchToDate(k,true);
   window.scrollTo({top:0,behavior:"smooth"});toast("Opened "+fmtDate(k));
 }
 let delPending=null;
@@ -933,7 +984,7 @@ function xlBuildRows(rows,layout,lists){
 // Abbreviations I have been taught before (stored on this device).
 const XL_LEARN_KEY="causelist_import_alias_v1";
 function xlLearned(){try{return JSON.parse(localStorage.getItem(XL_LEARN_KEY))||{}}catch(e){return {}}}
-function xlLearn(field,val,opt){const m=xlLearned();(m[field]=m[field]||{})[xlAln(val)]=opt;try{localStorage.setItem(XL_LEARN_KEY,JSON.stringify(m))}catch(e){}}
+function xlLearn(field,val,opt){const m=xlLearned();(m[field]=m[field]||{})[xlAln(val)]=opt;try{localStorage.setItem(XL_LEARN_KEY,JSON.stringify(m))}catch(e){}scheduleDriveAutosave();}
 const XL_NAMES={court:"Court",type:"Type",no:"Case No.",p1:"Petitioner",p2:"Opposite party",parties:"Parties",forr:"For",rem:"Remarks"};
 async function importExcel(inp){
   const file=inp.files&&inp.files[0];inp.value="";
@@ -979,7 +1030,7 @@ async function importExcel(inp){
 /* ---------- backup / restore (portable across phones & people) ---------- */
 function backup(){
   S.rows.forEach((_,i)=>remember(i));
-  const data={app:"causelist",v:3,exported:new Date().toISOString(),current:{title:S.title,date:S.date,place:S.place,rows:S.rows,lists:S.lists},cases:CASES,days:days(),lists:S.lists};
+  const data={app:"causelist",v:1,exported:new Date().toISOString(),cases:CASES,days:days(),lists:S.lists};
   const b=new Blob([JSON.stringify(data,null,1)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(b);
   a.download="Cause_List_Backup_"+today()+".json";a.click();
@@ -998,7 +1049,7 @@ function restore(inp){
     (d.cases||[]).forEach(c=>{
       if(!c||!(c.no||c.p1||c.p2))return;
       if(CASES.some(x=>(c.id&&x.id===c.id)||(nz(x.no)===nz(c.no)&&nz(x.p1)===nz(c.p1)&&nz(x.p2)===nz(c.p2)&&nz(x.court)===nz(c.court))))return;
-      CASES.push({id:(c.id&&!CASES.some(x=>x.id===c.id))?c.id:uid(),court:c.court||"",type:c.type||"",no:c.no||"",p1:c.p1||"",p2:c.p2||"",forr:c.forr||"",rem:c.rem||"",updated:c.updated||Date.now()});nc++;
+      CASES.push({id:(c.id&&!CASES.some(x=>x.id===c.id))?c.id:uid(),court:c.court||"",type:c.type||"",no:c.no||"",p1:c.p1||"",p2:c.p2||"",updated:c.updated||Date.now()});nc++;
     });
     saveCases();
     // Saved days: a day I already have is never replaced; only rows it does not contain yet are added to it.
@@ -1012,16 +1063,11 @@ function restore(inp){
     });
     localStorage.setItem(SK,JSON.stringify(cur));
     // Dropdown options: keep mine, add only the ones I do not have.
+    let listAdded=false;
     if(d.lists)Object.keys(NAMES).forEach(k=>{
-      (d.lists[k]||[]).forEach(o=>{if(!S.lists[k].some(x=>nz(x)===nz(o)))S.lists[k].push(o)});
+      (d.lists[k]||[]).forEach(o=>{if(!S.lists[k].some(x=>nz(x)===nz(o))){S.lists[k].push(o);listAdded=true}});
     });
-    sortLists(S.lists);
-    // Adopt the backup's active list only when this device has no active case entries.
-    const currentHasWork=S.rows.some(r=>[r.court,r.type,r.no,r.p1,r.p2,r.forr,r.rem].some(v=>nz(v)));
-    if(d.current&&!currentHasWork){
-      S.title=d.current.title||S.title;S.date=d.current.date||S.date;S.place=d.current.place||S.place;
-      if(Array.isArray(d.current.rows)&&d.current.rows.length)S.rows=d.current.rows;
-    }
+    sortLists(S.lists);if(listAdded)touchLists();
     pruneCases();persist();render();
     if(validGoogleToken())setTimeout(()=>saveToGoogleDrive(),250);
     toast(nc+" new case(s), "+nd+" new day(s)"+(nr?", "+nr+" row(s) added to existing days":"")+" added; your own data was kept");
@@ -1207,10 +1253,51 @@ function requestGoogleToken(){
   catch(e){googleSilentAuthInFlight=false;armGoogleResume();return;}
   setTimeout(()=>{googleSilentAuthInFlight=false;},15000);
 }
+const HELPER_DOWN_KEY="causelist_helper_down_v1",FALLBACK_TRY_KEY="causelist_fallback_try_v1";
+const helperRecentlyDown=()=>{try{return Date.now()-Number(localStorage.getItem(HELPER_DOWN_KEY)||0)<5*60*1000}catch(e){return false}};
+const markHelperDown=()=>{try{localStorage.setItem(HELPER_DOWN_KEY,String(Date.now()))}catch(e){}};
+function helperExplain(e){
+  if(e&&e.name==="AbortError")return "the helper took too long to answer";
+  if(e instanceof SyntaxError)return "the helper sent back a web page instead of data. In Apps Script redeploy it (Deploy > Manage deployments > Edit > New version) with Who has access = Anyone";
+  return "the phone could not reach the helper";
+}
+async function timedFetch(url,opt,ms){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms||25000);
+  try{return await fetch(url,Object.assign({cache:"no-store",redirect:"follow",signal:ctl.signal},opt||{}))}
+  finally{clearTimeout(t)}
+}
+async function helperReachable(){
+  try{const r=await timedFetch(AUTH_PROXY_URL+"?ping="+Date.now(),{},8000);const j=await r.json();return !!(j&&j.ok)}
+  catch(e){return false}
+}
 async function proxyCall(body){
   body=Object.assign({client_id:GOOGLE_CLIENT_ID},body);
-  const r=await fetch(AUTH_PROXY_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
-  return r.json();
+  let last;
+  for(let i=0;i<3;i++){
+    try{
+      const r=await timedFetch(AUTH_PROXY_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
+      return await r.json();
+    }catch(e){last=e}
+    if(i===1&&body.action==="exchange"){            // one-time code only: try the plain GET route as well
+      try{
+        const q=new URLSearchParams();Object.keys(body).forEach(k=>q.set(k,String(body[k])));
+        const r=await timedFetch(AUTH_PROXY_URL+"?"+q.toString());
+        return await r.json();
+      }catch(e){last=e}
+    }
+    await new Promise(r=>setTimeout(r,1200*(i+1)));
+  }
+  throw last;
+}
+async function testLoginHelper(){
+  if(!AUTH_PROXY_URL){googleStatus("No login helper address is set in the app");return}
+  googleStatus("Testing login helper…");
+  try{
+    const r=await timedFetch(AUTH_PROXY_URL+"?ping="+Date.now(),{},12000),j=await r.json();
+    if(!j||!j.ok){googleStatus("Helper answered but is not ready");return}
+    const bad=[];if(j.clientIdSet===false)bad.push("CLIENT_ID");if(j.clientSecretSet===false)bad.push("CLIENT_SECRET");
+    googleStatus(bad.length?"Helper is reachable but "+bad.join(" and ")+" is missing in Script Properties":"Login helper is working");
+  }catch(e){googleStatus("Login helper problem: "+helperExplain(e))}
 }
 // Silent renewal using the saved refresh token. No popup, no tap needed.
 function ensureGoogleToken(){
@@ -1264,7 +1351,8 @@ function codeSignIn(){
             googleStatus("Sign-in failed: "+err.message+" (check the Script Properties CLIENT_ID and CLIENT_SECRET in Apps Script, then redeploy a new version)");
           }else{
             googleProxyBroken=true;
-            googleStatus("Login helper not reachable ("+err.message+"). Tap Sign in with Google again to use normal sign-in.");
+            markHelperDown();
+          googleStatus("Login helper problem: "+helperExplain(err)+". Tap Sign in with Google again to use basic sign-in.");
           }
         }
       },
@@ -1277,15 +1365,21 @@ function codeSignIn(){
 const googleIsMobile=()=>/Android|iPhone|iPad|iPod|Mobile|Opera Mini/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<820);
 const GOOGLE_STATE_KEY="causelist_oauth_state_v1";
 const googleRedirectUri=()=>location.origin+location.pathname;
-function googleRedirectSignIn(){
+async function googleRedirectSignIn(opts){
+  opts=opts||{};
   const state=uid()+uid();
   try{localStorage.setItem(GOOGLE_STATE_KEY,state)}catch(e){}
-  const viaProxy=!!AUTH_PROXY_URL&&!googleProxyBroken;
+  let viaProxy=!!AUTH_PROXY_URL&&!googleProxyBroken&&!opts.basic&&!helperRecentlyDown();
+  if(viaProxy){
+    googleStatus("Checking login helper…");
+    if(!(await helperReachable())){viaProxy=false;markHelperDown();}
+  }
   const p=new URLSearchParams({client_id:GOOGLE_CLIENT_ID,redirect_uri:googleRedirectUri(),response_type:viaProxy?"code":"token",scope:DRIVE_SCOPE,state,include_granted_scopes:"true"});
   if(viaProxy){p.set("access_type","offline");p.set("prompt","consent");}
+  else if(opts.silent)p.set("prompt","none");
   else if(!googleUser)p.set("prompt","consent");
   if(googleUser&&googleUser.email)p.set("login_hint",googleUser.email);
-  googleStatus("Opening Google sign-in…");
+  googleStatus(viaProxy?"Opening Google sign-in…":"Opening Google sign-in (basic mode)…");
   location.href="https://accounts.google.com/o/oauth2/v2/auth?"+p.toString();
 }
 // Runs on every page load: picks up the result when Google sends the user back to the app.
@@ -1298,7 +1392,11 @@ function handleGoogleRedirect(){
   try{localStorage.removeItem(GOOGLE_STATE_KEY)}catch(e){}
   try{history.replaceState(null,"",location.pathname)}catch(e){}   // clean the address bar
   if(!expected||state!==expected){googleStatus("Google sign-in could not be verified. Please try again.");return true;}
-  if(err){googleStatus(err==="access_denied"?"Google sign-in was cancelled":"Google sign-in failed: "+err);return true;}
+  if(err){
+    const soft=["login_required","interaction_required","consent_required","account_selection_required"].includes(err);
+    googleStatus(err==="access_denied"?"Google sign-in was cancelled":soft?"Please tap Sign in with Google to continue":"Google sign-in failed: "+err);
+    return true;
+  }
   (async()=>{
     try{
       if(code){
@@ -1313,7 +1411,17 @@ function handleGoogleRedirect(){
         googleTokenExpiresAt=Date.now()+(Number(h.get("expires_in")||3600)*1000);
       }
       await googleAfterToken();
-    }catch(e){googleStatus("Sign-in failed: "+e.message);}
+      if(!code&&AUTH_PROXY_URL&&!googleRefreshToken)toast("Signed in without the login helper (renews each hour)");
+    }catch(e){
+      const why=e&&e.message&&!(e instanceof TypeError)&&!(e instanceof SyntaxError)&&e.name!=="AbortError"?e.message:helperExplain(e);
+      markHelperDown();
+      const last=Number(localStorage.getItem(FALLBACK_TRY_KEY)||0);
+      if(code&&Date.now()-last>60000){
+        try{localStorage.setItem(FALLBACK_TRY_KEY,String(Date.now()))}catch(x){}
+        googleStatus("Login helper problem ("+why+"). Finishing sign-in without it…");
+        setTimeout(()=>googleRedirectSignIn({basic:true,silent:true}),900);
+      }else googleStatus("Sign-in failed: "+why+". Tap 🔧 Test login helper in this menu.");
+    }
   })();
   return true;
 }
@@ -1364,7 +1472,9 @@ function armGoogleResume(){
   const go=()=>{
     ["pointerdown","pointerup","keydown"].forEach(ev=>document.removeEventListener(ev,go,true));
     googleResumeArmed=false;
-    if(!validGoogleToken())requestGoogleToken();
+    if(validGoogleToken())return;
+    if(googleIsMobile())googleRedirectSignIn({basic:true,silent:true});
+    else requestGoogleToken();
   };
   ["pointerdown","pointerup","keydown"].forEach(ev=>document.addEventListener(ev,go,true));
 }
@@ -1446,8 +1556,8 @@ function makeDriveBackup(){
   S.rows.forEach((_,i)=>remember(i));
   return {
     app:"causelist",v:2,exported:new Date().toISOString(),
-    current:{title:S.title,date:S.date,place:S.place,rows:S.rows,lists:S.lists},
-    cases:CASES,days:days(),lists:S.lists
+    current:{title:S.title,date:S.date,place:S.place,rows:S.rows,lists:S.lists,listsAt:S.listsAt||0},
+    cases:CASES,days:days(),lists:S.lists,listsAt:S.listsAt||0,aliases:xlLearned()
   };
 }
 function caseKey(c){return [c.no,c.p1,c.p2,c.court].map(nz).join("| ")}
@@ -1464,38 +1574,20 @@ function mergeCases(a,b){
   order.forEach(id=>{
     const c=byId.get(id),key=caseKey(c);
     if(!key.replace(/[| ]/g,""))return;
-    if(seen.has(key)){
-      const idx=out.findIndex(x=>caseKey(x)===key);
-      if(idx>=0){
-        const prior=out[idx];
-        out[idx]={...prior,...Object.fromEntries(Object.entries(c).filter(([_,v])=>v!==""&&v!=null))};
-      }
-      return;
-    }
+    if(seen.has(key))return;
     seen.add(key);out.push(c);
   });
   return out;
 }
 function mergeDays(a,b){
   const out={...(a||{})};
-  const rowKey=r=>[r.court,r.type,r.no,r.p1,r.p2].map(nz).join("|");
   Object.keys(b||{}).forEach(k=>{
-    const incoming=b[k]||{};
-    if(!out[k]){out[k]=JSON.parse(JSON.stringify(incoming));return;}
-    const existing=out[k]||{};
-    const oldRows=Array.isArray(existing.rows)?existing.rows:[];
-    const newRows=Array.isArray(incoming.rows)?incoming.rows:[];
-    const byKey=new Map();
-    oldRows.forEach(r=>{if(r)byKey.set(rowKey(r),r);});
-    newRows.forEach(r=>{
-      if(!r)return;
-      const key=rowKey(r);if(!key.replace(/\\|/g,""))return;
-      const old=byKey.get(key);
-      byKey.set(key,old?{...old,...Object.fromEntries(Object.entries(r).filter(([_,v])=>v!==""&&v!=null))}:r);
-    });
-    const newer=(Date.parse(incoming.updatedAt||incoming.savedAt||0)||0) >= (Date.parse(existing.updatedAt||existing.savedAt||0)||0);
-    out[k]={...(newer?existing:incoming),...(newer?incoming:existing),rows:[...byKey.values()],
-      updatedAt:newer?(incoming.updatedAt||existing.updatedAt):(existing.updatedAt||incoming.updatedAt)};
+    if(!out[k])out[k]=b[k];
+    else {
+      const x=Date.parse(out[k].updatedAt||out[k].savedAt||0)||0;
+      const y=Date.parse(b[k].updatedAt||b[k].savedAt||0)||0;
+      if(y>x)out[k]=b[k];
+    }
   });
   return out;
 }
@@ -1509,8 +1601,19 @@ function mergeLists(a,b){
 }
 function mergeCloudData(data,initial=false){
   const before=JSON.stringify({S,CASES,days:days()});
-  const remoteLists=Object.assign({},DEF,data.lists||data.current?.lists||{});
-  const mergedLists=sortLists(mergeLists(S.lists,remoteLists));
+  // Court / Type / For lists belong to the account: the most recently edited copy wins as a whole,
+  // so removed options stay removed and a new device gets exactly your lists.
+  const remoteRaw=data.lists||data.current?.lists||null;
+  const remoteAt=Number(data.listsAt||data.current?.listsAt||0),localAt=Number(S.listsAt||0);
+  const remoteLists=Object.assign({},DEF,remoteRaw||{});
+  let mergedLists,mergedAt;
+  if(remoteRaw&&remoteAt>localAt){mergedLists=sortLists(remoteLists);mergedAt=remoteAt;}
+  else if(localAt>remoteAt){mergedLists=S.lists;mergedAt=localAt;}
+  else{mergedLists=sortLists(mergeLists(S.lists,remoteLists));mergedAt=localAt||remoteAt;}
+  // Import abbreviations you taught the app are shared too (this device's answers win).
+  try{const ra=data.aliases||{},la=xlLearned(),ma={};
+    new Set([...Object.keys(ra),...Object.keys(la)]).forEach(f=>{ma[f]=Object.assign({},ra[f]||{},la[f]||{})});
+    localStorage.setItem(XL_LEARN_KEY,JSON.stringify(ma));}catch(e){}
   CASES=mergeCases(CASES,data.cases||[]);saveCases();
   const mergedDays=mergeDays(days(),data.days||{});localStorage.setItem(SK,JSON.stringify(mergedDays));
   // Preserve a populated offline list on first sign-in; merge its saved collections,
@@ -1521,11 +1624,11 @@ function mergeCloudData(data,initial=false){
   if(data.current && ((initial && !localHasWork) || (!initial && !localDirty))){
     S={title:data.current.title||"Cause List",date:data.current.date||today(),place:data.current.place||"",
       rows:Array.isArray(data.current.rows)&&data.current.rows.length?data.current.rows:[blank()],
-      lists:mergedLists};
+      lists:mergedLists,listsAt:mergedAt};
     try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}
     render();historyInit();
   }else{
-    S.lists=mergedLists;
+    S.lists=mergedLists;S.listsAt=mergedAt;
     try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}
   }
   pruneCases();
@@ -1553,7 +1656,7 @@ async function syncFromDrive(initial=false){
     if(!result.data||result.data.app!=="causelist")throw new Error("The Drive file is not a valid Cause List backup");
     const changed=mergeCloudData(result.data,initial);
     const merged=makeDriveBackup();
-    const comparable=x=>JSON.stringify({current:x.current||null,cases:x.cases||[],days:x.days||{},lists:x.lists||{}});
+    const comparable=x=>JSON.stringify({current:x.current||null,cases:x.cases||[],days:x.days||{},lists:x.lists||{},listsAt:x.listsAt||0,aliases:x.aliases||{}});
     if(comparable(merged)!==comparable(result.data)){
       driveBusy=false;await saveToGoogleDrive();driveBusy=true;
     }else localDirty=false;
