@@ -66,7 +66,7 @@ td select:hover{border-color:var(--line)}
 #mgrList{max-height:220px;overflow:auto;border:1px solid rgba(191,191,191,.72);border-radius:8px;margin-top:6px;background:rgba(255,255,255,.48);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #mgrList div{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:5px 8px;border-bottom:1px solid #ededed;font-size:15px}
 .note{color:var(--mut);font-size:13px}
-#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(101,101,101,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:3px solid var(--teal);color:#ffffff;padding:8px 14px;border-radius:20px;opacity:0;transition:.3s;pointer-events:none}
+#toast{position:fixed;z-index:1000;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(101,101,101,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:3px solid var(--teal);color:#ffffff;padding:8px 14px;border-radius:20px;opacity:0;transition:.3s;pointer-events:none}
 #toast.on{opacity:1}
 #sg,#cb{position:fixed;display:none;z-index:50;background:rgba(250,250,250,.88);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border:1px solid rgba(145,145,145,.72);border-radius:9px;box-shadow:0 9px 28px rgba(48,48,48,.16),inset 0 1px 0 rgba(255,255,255,.8);max-height:280px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;text-align:left}
 #sg div,#cb div{padding:7px 10px;cursor:pointer;font-size:15px;border-bottom:1px solid rgba(0,0,0,.06)}
@@ -180,16 +180,72 @@ html.locked #welcome{display:flex}
 #srchDetail.show{display:block}
 #srchDetail .srch-box{margin-top:4vh}
 .sh-case{margin-top:10px}
+
+/* Reminder board */
+.rem-btn{position:relative}
+.rem-badge{position:absolute;top:-8px;right:-8px;min-width:21px;height:21px;padding:0 5px;border-radius:11px;background:#d92d20;color:#fff;border:2px solid #fff;box-sizing:border-box;font:700 11px/17px Arial,Helvetica,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(217,45,32,.45)}
+.rem-badge[hidden]{display:none}
+.rem-badge::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(217,45,32,.55);animation:remPulse 1.8s ease-out infinite;pointer-events:none}
+@keyframes remPulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+@media (prefers-reduced-motion:reduce){.rem-badge::after{animation:none;display:none}}
+.rem-chip{margin-top:5px;width:100%;font-size:12px;padding:4px 6px}
+#remShade{position:fixed;inset:0;z-index:90;background:rgba(30,30,30,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:none}
+#remShade.show{display:block}
+#remBoard{position:fixed;z-index:91;left:50%;top:50%;width:min(620px,94vw);max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;background:#fafafa;border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.38);padding:14px;visibility:hidden;opacity:0;pointer-events:none;transform:translate(-50%,-47%) scale(.98);transition:opacity .18s,transform .18s,visibility .18s}
+#remBoard.show{visibility:visible;opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.rem-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.rem-head h2{margin:0;font-size:21px;color:var(--acc)}
+.rem-date{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rem-date input{flex:1;min-width:130px;width:auto;text-align:center}
+.rem-add{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.rem-add input,.rem-add select{width:auto;min-width:0}
+.rem-add #remText{width:100%}
+.rem-tabs{display:flex;gap:6px;margin:10px 0 8px;flex-wrap:wrap}
+.rem-tabs button.on,.rem-tabs button.on:hover{background:var(--acc);border-color:var(--acc);color:#fff}
+#remList{flex:1;min-height:150px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px}
+.rem-sec{margin:10px 2px 2px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.rem-group{margin-bottom:8px}
+.rem-gh{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--acc);font-weight:700;padding:6px 2px 4px;margin-bottom:5px}
+.rem-gh:hover{background:rgba(0,0,0,.05);box-shadow:none}
+.rem-gh small{color:var(--mut);font-weight:400}
+.rem-item{display:flex;gap:9px;align-items:flex-start;padding:9px 9px 9px 10px;margin-bottom:6px;background:#fff;border:1px solid var(--line);border-left:5px solid #c4c4c4;border-radius:9px}
+.rem-item.p1{border-left-color:#777}
+.rem-item.p2{border-left-color:#111}
+.rem-item.done .rem-body,.rem-item.done .rem-chk{opacity:.5}
+.rem-item.done .rem-text{text-decoration:line-through}
+.rem-item.editing{display:block;border-left-color:var(--acc)}
+.rem-chk{width:19px;height:19px;min-width:19px;padding:0;margin:2px 0 0;accent-color:#2e2e2e;cursor:pointer;box-shadow:none}
+.rem-body{flex:1;min-width:0}
+.rem-text{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);font-size:16px}
+.rem-meta{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center;margin-top:3px;font-size:12.5px;color:var(--mut)}
+.rem-new{background:#d92d20;color:#fff;border-radius:9px;padding:0 7px;font:700 10px/16px Arial,Helvetica,sans-serif;letter-spacing:.05em}
+.rem-tag{border:1px solid #888;border-radius:9px;padding:0 7px;font-size:11px;color:#333;font-weight:700}
+.rem-od{color:#111;font-weight:700;text-decoration:underline}
+.rem-acts{display:flex;gap:4px;flex-shrink:0}
+.rem-acts button{white-space:nowrap}
+.rem-edit textarea{min-height:52px;resize:vertical}
+.rem-erow{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.rem-erow input,.rem-erow select{flex:1;min-width:110px;width:auto}
+.rem-empty{padding:34px 12px;text-align:center;color:var(--mut)}
+.rem-foot{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+#remUndo{margin-right:auto}
+#remUndo button{padding:3px 9px;margin-left:6px}
+@media(max-width:560px){
+  #remBoard{padding:11px;max-height:92dvh}
+  .rem-add{grid-template-columns:1fr 1fr}.rem-add #remText{grid-column:1/-1}.rem-add button{grid-column:1/-1}
+  .rem-item{flex-wrap:wrap}.rem-acts{width:100%;justify-content:flex-end}
+}
+@media print{#remShade,#remBoard,.rem-chip,.rem-btn{display:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="menu-top noprint"><button class="alt" onclick="openSideMenu()" aria-label="Open side menu">☰ Menu</button> <button class="alt" onclick="openSearch()" aria-label="Search case history">🔍 Search case</button></div>
+<div class="menu-top noprint"><button class="alt" onclick="openSideMenu()" aria-label="Open side menu">☰ Menu</button> <button class="alt rem-btn" id="remBtn" onclick="openReminders()" aria-label="Open reminder board">🔔 Reminders<span class="rem-badge" id="remBadge" hidden></span></button> <button class="alt" onclick="openSearch()" aria-label="Search case history">🔍 Search case</button></div>
 
 <div class="card noprint">
   <div class="head">
     <div><label>Heading</label><input id="title" value="Cause List" placeholder="e.g. Cause List" style="text-align:center;font-weight:700;font-size:18px;color:var(--acc)"></div>
-    <div><label>Date</label><input id="date" type="date" style="text-align:center"></div>
+    <div><label>Date</label><input id="date" type="date" style="text-align:center"><button type="button" class="alt rem-chip" id="remChip" onclick="openReminders(S.date)">＋ Add reminder for this date</button></div>
     <div><label>Place</label><input id="place" placeholder="e.g. Krishnanagar" style="text-align:center"></div>
   </div>
 </div>
@@ -321,6 +377,35 @@ html.locked #welcome{display:flex}
 </div>
 <div id="sg"></div>
 <div id="cb"></div>
+<div id="remShade" onclick="closeReminders()"></div>
+<div id="remBoard" class="noprint" role="dialog" aria-modal="true" aria-labelledby="remTitle" aria-hidden="true">
+  <div class="rem-head"><h2 id="remTitle">🔔 Reminder Board</h2><button class="alt" onclick="closeReminders()" aria-label="Close reminder board">✕</button></div>
+  <div class="rem-date">
+    <button class="mv" onclick="remShift(-1)" aria-label="Previous day">◀</button>
+    <input type="date" id="remDate" aria-label="Reminder date">
+    <button class="mv" onclick="remShift(1)" aria-label="Next day">▶</button>
+    <button class="alt" onclick="remGoto(today())">Today</button>
+    <button class="alt" onclick="remGoto(S.date)" title="Jump to the date open in the Cause List">List date</button>
+  </div>
+  <div class="note" id="remDateInfo" style="margin:6px 2px 8px"></div>
+  <div class="rem-add">
+    <input id="remText" placeholder="Add a reminder for this date…" maxlength="500" aria-label="New reminder">
+    <input id="remTime" type="time" title="Time (optional)" aria-label="Time (optional)">
+    <select id="remPri" aria-label="Priority"><option value="0">Normal</option><option value="1">Important</option><option value="2">Urgent</option></select>
+    <button onclick="remAdd()">Add</button>
+  </div>
+  <div class="rem-tabs" role="tablist">
+    <button class="alt on" id="remTab_date" role="tab" onclick="remSetTab('date')">This date</button>
+    <button class="alt" id="remTab_upcoming" role="tab" onclick="remSetTab('upcoming')">Upcoming</button>
+    <button class="alt" id="remTab_all" role="tab" onclick="remSetTab('all')">All</button>
+  </div>
+  <div id="remList"></div>
+  <div class="rem-foot">
+    <span id="remUndo" class="note" aria-live="polite"></span>
+    <button class="alt" id="remClearDone" onclick="remClearDone()">Clear completed</button>
+    <button id="remReadAll" onclick="remMarkAllRead()">✓ Mark all as read</button>
+  </div>
+</div>
 <div id="toast"></div>
 
 <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wTitle">
@@ -352,6 +437,8 @@ function sortLists(l){if(l){["type","forr"].forEach(k=>{if(Array.isArray(l[k]))l
 sortLists(DEF);
 const BASE_K="causelist_v1",BASE_CK="causelist_cases_v1",BASE_SK="causelist_days_v1";
 let K=BASE_K+"@none",CK=BASE_CK+"@none",SK=BASE_SK+"@none",ACCT="";   // keys are per Google account once signed in
+const BASE_RK="causelist_reminders_v1";
+let RK=BASE_RK+"@none",REM=[];   // reminders (per Google account)
 const CLEAN_START_KEY="causelist_clean_start_v2";
 let S,CASES=[];
 // Undo/redo history stores meaningful Cause List state snapshots (not transient UI state).
@@ -572,7 +659,7 @@ function tb(i,k,v,ph){
   return `<div class="grow" data-v="${esc(v)}"><textarea rows="1" placeholder="${ph}" oninput="g(this,${i},'${k}')" onchange="remember(${i})" onkeydown="kd(event)" onblur="blurSg()">${esc(v)}</textarea></div>`;
 }
 function render(){
-  $("title").value=S.title;$("date").value=S.date;$("place").value=S.place;
+  $("title").value=S.title;$("date").value=S.date;$("place").value=S.place;remChip();
   RENDERING=true;$("rows").innerHTML=S.rows.map((r,i)=>`<tr>
     <td class="sl">${i+1}</td>
     <td class="cr">${cbHtml(i,'court',r.court)}</td>
@@ -885,7 +972,7 @@ const freshState=()=>({title:"Cause List",date:today(),place:"",rows:[blank()],l
 function bindAccount(u){
   const id=acctId(u);if(!id)return false;
   if(ACCT===id)return false;                       // already open for this account
-  ACCT=id;K=BASE_K+"@"+id;CK=BASE_CK+"@"+id;SK=BASE_SK+"@"+id;
+  ACCT=id;K=BASE_K+"@"+id;CK=BASE_CK+"@"+id;SK=BASE_SK+"@"+id;RK=BASE_RK+"@"+id;
   try{localStorage.setItem(CLEAN_START_KEY,"done")}catch(e){}
   // Data this browser held before accounts existed goes to the first account that signs in.
   try{
@@ -898,13 +985,15 @@ function bindAccount(u){
       localStorage.setItem(CLAIM,id);
     }
   }catch(e){}
-  load();pruneCases();historyInit();render();renderSaved();renderAccount();
+  load();pruneCases();historyInit();remLoad();render();renderSaved();renderAccount();
   document.documentElement.classList.remove("locked");
+  setTimeout(remTodayAlert,2800);
   return true;
 }
 function unbindAccount(){
   clearTimeout(autoDayTimer);
-  ACCT="";K=BASE_K+"@none";CK=BASE_CK+"@none";SK=BASE_SK+"@none";
+  ACCT="";K=BASE_K+"@none";CK=BASE_CK+"@none";SK=BASE_SK+"@none";RK=BASE_RK+"@none";REM=[];
+  if(remOpen())closeReminders();
   S=freshState();CASES=[];driveFileId="";legacyDriveFileId="";
   try{historyInit()}catch(e){}
   render();
@@ -1163,6 +1252,217 @@ const sgBox=$("sg");
 ["touchend","touchcancel"].forEach(ev=>sgBox.addEventListener(ev,()=>{clearTimeout(sgT);sgT=setTimeout(()=>sgHold=false,1500)},{passive:true}));
 window.addEventListener("scroll",e=>{if(e.target===sgBox||sgBox.contains(e.target)||sgHold)return;hideSg()},true);
 document.addEventListener("pointerdown",e=>{if(sgBox.style.display==="block"&&!sgBox.contains(e.target)&&!(e.target.closest&&e.target.closest(".grow")))hideSg()});
+
+/* ---------- Reminder board ---------- */
+/* Reminders belong to a date. Each one can be edited, completed, moved or deleted. New reminders are "unread"
+   and keep the red badge on the board button until "Mark all as read" is pressed. They sync through Google Drive. */
+const REM_KEEP_DEL_MS=90*86400000;
+const remIso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const remShiftIso=(iso,n)=>{const d=new Date(iso+"T00:00:00");d.setDate(d.getDate()+n);return remIso(d)};
+const remDayDiff=iso=>Math.round((new Date(iso+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);
+const fmtTime=t=>{const p=String(t).split(":").map(Number);return ((p[0]%12)||12)+":"+String(p[1]).padStart(2,"0")+" "+(p[0]<12?"AM":"PM")};
+function remNorm(r){
+  if(!r||!r.id||!/^\d{4}-\d{2}-\d{2}$/.test(r.date||""))return null;
+  const pri=Number(r.pri);
+  return {id:String(r.id),date:r.date,text:String(r.text||"").slice(0,500),time:/^\d{2}:\d{2}$/.test(r.time||"")?r.time:"",
+    pri:(pri===1||pri===2)?pri:0,done:!!r.done,read:!!r.read,del:!!r.del,created:Number(r.created)||0,updated:Number(r.updated)||0};
+}
+function remMerge(a,b){
+  const m=new Map();
+  [...(a||[]),...(b||[])].forEach(x=>{const n=remNorm(x);if(!n)return;const c=m.get(n.id);if(!c||n.updated>c.updated)m.set(n.id,n)});
+  const cut=Date.now()-REM_KEEP_DEL_MS;
+  return [...m.values()].filter(r=>!(r.del&&r.updated<cut)).sort((x,y)=>x.id<y.id?-1:x.id>y.id?1:0);
+}
+const remLive=()=>REM.filter(r=>!r.del);
+const remUnread=()=>remLive().filter(r=>!r.read);
+function remLoad(){
+  try{REM=remMerge(JSON.parse(localStorage.getItem(RK))||[],[])}catch(e){REM=[]}
+  remRefresh();
+}
+function remSave(sync=true){
+  if(!ACCT)return;
+  try{localStorage.setItem(RK,JSON.stringify(REM))}catch(e){}
+  remRefresh();
+  if(sync)scheduleDriveAutosave();
+}
+const remOpen=()=>$("remBoard").classList.contains("show");
+function remChip(){
+  const c=$("remChip");if(!c||!S)return;
+  const n=remLive().filter(r=>r.date===S.date&&!r.done).length;
+  c.textContent=n?"🔔 "+n+" reminder"+(n>1?"s":"")+" for this date":"＋ Add reminder for this date";
+}
+function remRefresh(){
+  const un=remUnread().length,b=$("remBadge"),btn=$("remBtn");
+  if(b){b.hidden=!un;b.textContent=un>99?"99+":String(un);}
+  if(btn)btn.setAttribute("aria-label",un?"Open reminder board, "+un+" unread":"Open reminder board");
+  remChip();
+  if(remOpen())remRender();
+}
+function remTodayAlert(){
+  const n=remLive().filter(r=>r.date===today()&&!r.done).length;
+  if(n)toast("🔔 "+n+" reminder"+(n>1?"s":"")+" today");
+}
+let remPrevFocus=null,remUndoTimer=null;
+function openReminders(date){
+  if(!ACCT){toast("Sign in with Google first");return;}
+  remDate=/^\d{4}-\d{2}-\d{2}$/.test(date||"")?date:S.date;
+  remTab="date";remEditId="";
+  remPrevFocus=document.activeElement;
+  $("remShade").classList.add("show");$("remBoard").classList.add("show");
+  $("remBoard").setAttribute("aria-hidden","false");
+  document.documentElement.style.overflow="hidden";
+  remRender();
+  setTimeout(()=>{const t=$("remText");if(t)t.focus({preventScroll:true})},60);
+}
+function closeReminders(){
+  $("remShade").classList.remove("show");$("remBoard").classList.remove("show");
+  $("remBoard").setAttribute("aria-hidden","true");
+  document.documentElement.style.overflow="";
+  remEditId="";clearTimeout(remUndoTimer);$("remUndo").innerHTML="";
+  if(remPrevFocus&&remPrevFocus.focus)try{remPrevFocus.focus({preventScroll:true})}catch(e){}
+}
+function remGoto(d){if(!d)return;remDate=d;remTab="date";remEditId="";remRender();}
+function remShift(n){remGoto(remShiftIso(remDate,n));}
+function remSetTab(t){remTab=t;remEditId="";remRender();}
+function remDayLabel(iso){
+  const d=new Date(iso+"T00:00:00");
+  const wk=isNaN(d)?"":d.toLocaleDateString("en-IN",{weekday:"long"});
+  const n=remDayDiff(iso);
+  const rel=n===0?" · Today":n===1?" · Tomorrow":n===-1?" · Yesterday":"";
+  return wk+" · "+fmtDate(iso)+rel;
+}
+function remSort(a,b){
+  if(a.done!==b.done)return a.done?1:-1;
+  if(!!a.time!==!!b.time)return a.time?-1:1;
+  if(a.time!==b.time)return a.time<b.time?-1:1;
+  if(a.pri!==b.pri)return b.pri-a.pri;
+  return a.created-b.created;
+}
+function remPriOpts(sel){return [[0,"Normal"],[1,"Important"],[2,"Urgent"]].map(([v,l])=>'<option value="'+v+'"'+(v===sel?" selected":"")+'>'+l+'</option>').join("");}
+function remEditHtml(r){
+  return '<div class="rem-item editing" data-id="'+r.id+'"><div class="rem-edit">'+
+    '<textarea id="remEText" rows="2" maxlength="500" aria-label="Reminder text">'+esc(r.text)+'</textarea>'+
+    '<div class="rem-erow"><input type="date" id="remEDate" value="'+r.date+'" aria-label="Date"><input type="time" id="remETime" value="'+r.time+'" aria-label="Time"><select id="remEPri" aria-label="Priority">'+remPriOpts(r.pri)+'</select></div>'+
+    '<div class="rem-erow"><button data-act="save">Save</button><button class="alt" data-act="cancel">Cancel</button></div></div></div>';
+}
+function remItemHtml(r,showDate){
+  if(r.id===remEditId)return remEditHtml(r);
+  const od=!r.done&&r.date<today();
+  return '<div class="rem-item'+(r.done?" done":"")+(r.pri?" p"+r.pri:"")+'" data-id="'+r.id+'">'+
+    '<input type="checkbox" class="rem-chk" data-act="done" aria-label="Mark as done"'+(r.done?" checked":"")+'>'+
+    '<div class="rem-body"><div class="rem-text">'+esc(r.text)+'</div><div class="rem-meta">'+
+      (!r.read?'<span class="rem-new">NEW</span>':'')+
+      (r.pri===2?'<span class="rem-tag">Urgent</span>':r.pri===1?'<span class="rem-tag">Important</span>':'')+
+      (r.time?'<span>🕒 '+fmtTime(r.time)+'</span>':'')+
+      (showDate?'<span>📅 '+fmtDate(r.date)+'</span>':'')+
+      (od?'<span class="rem-od">Overdue</span>':'')+
+    '</div></div>'+
+    '<div class="rem-acts"><button class="mv" data-act="tmr" title="Move to the next day" aria-label="Move to next day">+1 day</button>'+
+    '<button class="mv" data-act="edit" title="Edit" aria-label="Edit reminder">✎ Edit</button>'+
+    '<button class="del" data-act="del" title="Delete" aria-label="Delete reminder">🗑</button></div></div>';
+}
+function remGroupHtml(list,heading){
+  const by={};list.forEach(r=>(by[r.date]=by[r.date]||[]).push(r));
+  return Object.keys(by).sort().map(d=>{
+    const h=(heading&&heading[d])||remDayLabel(d);
+    return '<div class="rem-group"><button class="rem-gh" data-act="goto" data-date="'+d+'" title="Open this date">'+esc(h)+' <small>('+by[d].length+')</small></button>'+
+      by[d].sort(remSort).map(r=>remItemHtml(r,false)).join("")+'</div>';
+  }).join("");
+}
+function remRender(){
+  if(!remDate)remDate=S.date;
+  $("remDate").value=remDate;
+  const live=remLive(),t0=today();
+  const dateList=live.filter(r=>r.date===remDate);
+  const overdue=live.filter(r=>!r.done&&r.date<t0);
+  const upcoming=live.filter(r=>!r.done&&r.date>=t0);
+  $("remDateInfo").textContent=remDayLabel(remDate)+" — "+(dateList.length?dateList.filter(r=>!r.done).length+" pending of "+dateList.length:"no reminders yet");
+  [["date","This date",dateList.length],["upcoming","Upcoming",overdue.length+upcoming.length],["all","All",live.length]].forEach(([k,l,n])=>{
+    const b=$("remTab_"+k);b.textContent=l+" ("+n+")";b.classList.toggle("on",remTab===k);b.setAttribute("aria-selected",remTab===k?"true":"false");
+  });
+  let html="",scope=[];
+  if(remTab==="date"){
+    scope=dateList;
+    html=dateList.length?dateList.slice().sort(remSort).map(r=>remItemHtml(r,false)).join(""):
+      '<div class="rem-empty">No reminders for '+fmtDate(remDate)+'.<br>Type one above and press Add.</div>';
+  }else if(remTab==="upcoming"){
+    scope=overdue.concat(upcoming);
+    html=(overdue.length?'<div class="rem-sec">Overdue</div>'+remGroupHtml(overdue):"")+
+      (upcoming.length?'<div class="rem-sec">Today &amp; upcoming</div>'+remGroupHtml(upcoming):"");
+    if(!html)html='<div class="rem-empty">Nothing pending. You are all caught up. 🎉</div>';
+  }else{
+    scope=live;
+    html=live.length?remGroupHtml(live):'<div class="rem-empty">No reminders added yet.</div>';
+  }
+  const keep=$("remList").scrollTop;
+  $("remList").innerHTML=html;$("remList").scrollTop=keep;
+  const un=remUnread().length;
+  $("remReadAll").disabled=!un;
+  $("remReadAll").textContent=un?"✓ Mark all as read ("+un+")":"✓ All read";
+  $("remClearDone").disabled=!scope.some(r=>r.done);
+  if(remEditId){const e=$("remEText");if(e&&document.activeElement!==e&&!remEditFocused){e.focus();remEditFocused=true;}}
+}
+function remAdd(){
+  const t=$("remText").value.trim();
+  if(!t){toast("Type a reminder first");$("remText").focus();return;}
+  const now=Date.now();
+  REM=remMerge(REM,[{id:uid(),date:remDate,text:t,time:$("remTime").value,pri:Number($("remPri").value),done:false,read:false,del:false,created:now,updated:now}]);
+  $("remText").value="";$("remTime").value="";$("remPri").value="0";
+  remTab="date";remSave();toast("Reminder added for "+fmtDate(remDate));$("remText").focus();
+}
+function remFind(id){return REM.find(r=>r.id===id)}
+function remTouch(r,patch){Object.assign(r,patch,{updated:Math.max(Date.now(),(r.updated||0)+1)});}
+function remMarkAllRead(){
+  const un=remUnread();if(!un.length)return;
+  un.forEach(r=>remTouch(r,{read:true}));
+  remSave();toast("All reminders marked as read");
+}
+function remClearDone(){
+  const scopeDate=remTab==="date"?remDate:null;
+  const list=remLive().filter(r=>r.done&&(!scopeDate||r.date===scopeDate));
+  if(!list.length)return;
+  if(!confirm("Delete "+list.length+" completed reminder"+(list.length>1?"s":"")+"?"))return;
+  list.forEach(r=>remTouch(r,{del:true}));
+  remSave();toast("Completed reminders cleared");
+}
+function remUndoDel(id){
+  const r=remFind(id);if(!r)return;
+  remTouch(r,{del:false});$("remUndo").innerHTML="";clearTimeout(remUndoTimer);remSave();
+}
+let remDate="",remTab="date",remEditId="",remEditFocused=false;
+function remListClick(e){
+  const el=e.target.closest("[data-act]");if(!el)return;
+  const row=el.closest("[data-id]"),act=el.dataset.act;
+  if(act==="goto"){remGoto(el.dataset.date);return;}
+  const r=row&&remFind(row.dataset.id);if(!r)return;
+  if(act==="done"){remTouch(r,{done:el.checked});remSave();}
+  else if(act==="tmr"){remTouch(r,{date:remShiftIso(r.date,1)});remSave();toast("Moved to "+fmtDate(r.date));}
+  else if(act==="edit"){remEditId=r.id;remEditFocused=false;remRender();}
+  else if(act==="cancel"){remEditId="";remRender();}
+  else if(act==="save"){
+    const t=$("remEText").value.trim(),d=$("remEDate").value;
+    if(!t){toast("Reminder text cannot be empty");return;}
+    if(!d){toast("Pick a date");return;}
+    remTouch(r,{text:t,date:d,time:$("remETime").value,pri:Number($("remEPri").value)});
+    remEditId="";remSave();toast("Reminder updated");
+  }
+  else if(act==="del"){
+    remTouch(r,{del:true});remSave();
+    clearTimeout(remUndoTimer);
+    $("remUndo").innerHTML='Reminder deleted <button class="alt" onclick="remUndoDel(\''+r.id+'\')">Undo</button>';
+    remUndoTimer=setTimeout(()=>{$("remUndo").innerHTML=""},7000);
+  }
+}
+$("remList").addEventListener("click",remListClick);
+$("remList").addEventListener("keydown",e=>{
+  if(e.target.id==="remEText"&&e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();const b=$("remList").querySelector('[data-act="save"]');if(b)b.click();}
+});
+$("remText").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();remAdd();}});
+$("remDate").addEventListener("change",e=>{if(e.target.value)remGoto(e.target.value)});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape"||!remOpen())return;
+  if(remEditId){remEditId="";remRender();}else closeReminders();
+});
 
 /* ---------- Side menu and account ---------- */
 function openSideMenu(){
@@ -1658,7 +1958,7 @@ function makeDriveBackup(){
   return {
     app:"causelist",v:2,exported:new Date().toISOString(),
     current:{title:S.title,date:S.date,place:S.place,rows:S.rows,lists:S.lists,listsAt:S.listsAt||0},
-    cases:CASES,days:days(),lists:S.lists,listsAt:S.listsAt||0,aliases:xlLearned()
+    cases:CASES,days:days(),lists:S.lists,listsAt:S.listsAt||0,aliases:xlLearned(),reminders:REM
   };
 }
 function caseKey(c){return [c.no,c.p1,c.p2,c.court].map(nz).join("| ")}
@@ -1701,7 +2001,7 @@ function mergeLists(a,b){
   return out;
 }
 function mergeCloudData(data,initial=false){
-  const before=JSON.stringify({S,CASES,days:days()});
+  const before=JSON.stringify({S,CASES,days:days(),REM});
   // Court / Type / For lists belong to the account: the most recently edited copy wins as a whole,
   // so removed options stay removed and a new device gets exactly your lists.
   const remoteRaw=data.lists||data.current?.lists||null;
@@ -1716,6 +2016,7 @@ function mergeCloudData(data,initial=false){
     new Set([...Object.keys(ra),...Object.keys(la)]).forEach(f=>{ma[f]=Object.assign({},ra[f]||{},la[f]||{})});
     localStorage.setItem(XL_LEARN_KEY,JSON.stringify(ma));}catch(e){}
   CASES=mergeCases(CASES,data.cases||[]);saveCases();
+  REM=remMerge(REM,data.reminders||[]);try{localStorage.setItem(RK,JSON.stringify(REM))}catch(e){}
   const mergedDays=mergeDays(days(),data.days||{});localStorage.setItem(SK,JSON.stringify(mergedDays));
   // Preserve a populated offline list on first sign-in; merge its saved collections,
   // then upload it. A fresh/empty device adopts the existing cloud working list.
@@ -1733,9 +2034,10 @@ function mergeCloudData(data,initial=false){
     try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}
   }
   pruneCases();
-  const after=JSON.stringify({S,CASES,days:days()});
+  const after=JSON.stringify({S,CASES,days:days(),REM});
   const changed=before!==after;
   if(changed)render();
+  remRefresh();
   return changed;
 }
 async function readDriveState(){
@@ -1767,7 +2069,7 @@ async function syncFromDrive(initial=false){
       return;
     }
     const merged=makeDriveBackup();
-    const comparable=x=>JSON.stringify({current:x.current||null,cases:x.cases||[],days:x.days||{},lists:x.lists||{},listsAt:x.listsAt||0,aliases:x.aliases||{}});
+    const comparable=x=>JSON.stringify({current:x.current||null,cases:x.cases||[],days:x.days||{},lists:x.lists||{},listsAt:x.listsAt||0,aliases:x.aliases||{},reminders:remMerge(x.reminders||[],[])});
     if(comparable(merged)!==comparable(result.data)){
       driveBusy=false;await saveToGoogleDrive();driveBusy=true;
     }else localDirty=false;
