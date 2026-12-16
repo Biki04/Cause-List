@@ -188,6 +188,7 @@ html.locked #welcome{display:flex}
 .rem-badge::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(217,45,32,.55);animation:remPulse 1.8s ease-out infinite;pointer-events:none}
 @keyframes remPulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.35);opacity:0}}
 @media (prefers-reduced-motion:reduce){.rem-badge::after{animation:none;display:none}}
+.date-nav{display:flex;gap:4px;align-items:stretch}.date-nav input{flex:1;min-width:0;width:auto}.date-nav .mv{flex:0 0 auto;min-width:30px;padding:0 6px;font-size:13px}
 .rem-chip{margin-top:5px;width:100%;font-size:12px;padding:4px 6px}
 #remShade{position:fixed;inset:0;z-index:90;background:rgba(30,30,30,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:none}
 #remShade.show{display:block}
@@ -245,7 +246,7 @@ html.locked #welcome{display:flex}
 <div class="card noprint">
   <div class="head">
     <div><label>Heading</label><input id="title" value="Cause List" placeholder="e.g. Cause List" style="text-align:center;font-weight:700;font-size:18px;color:var(--acc)"></div>
-    <div><label>Date</label><input id="date" type="date" style="text-align:center"><button type="button" class="alt rem-chip" id="remChip" onclick="openReminders(S.date)">＋ Add reminder for this date</button></div>
+    <div><label>Date</label><div class="date-nav"><button type="button" class="mv" id="datePrev" onclick="stepDate(-1)" aria-label="Previous date" title="Previous date">◀</button><input id="date" type="date" style="text-align:center"><button type="button" class="mv" id="dateNext" onclick="stepDate(1)" aria-label="Next date" title="Next date">▶</button></div><button type="button" class="alt rem-chip" id="remChip" onclick="openReminders(S.date)">＋ Add reminder for this date</button></div>
     <div><label>Place</label><input id="place" placeholder="e.g. Krishnanagar" style="text-align:center"></div>
   </div>
 </div>
@@ -438,7 +439,8 @@ sortLists(DEF);
 const BASE_K="causelist_v1",BASE_CK="causelist_cases_v1",BASE_SK="causelist_days_v1";
 let K=BASE_K+"@none",CK=BASE_CK+"@none",SK=BASE_SK+"@none",ACCT="";   // keys are per Google account once signed in
 const BASE_RK="causelist_reminders_v1";
-let RK=BASE_RK+"@none",REM=[];   // reminders (per Google account)
+const BASE_DDK="causelist_daydel_v1";
+let RK=BASE_RK+"@none",REM=[],DDK=BASE_DDK+"@none";   // reminders (per Google account)
 const CLEAN_START_KEY="causelist_clean_start_v2";
 let S,CASES=[];
 // Undo/redo history stores meaningful Cause List state snapshots (not transient UI state).
@@ -919,6 +921,8 @@ function resetLists(){historyCheckpoint();S.lists=sortLists(JSON.parse(JSON.stri
 
 /* ---------- saved days ---------- */
 const days=()=>{try{return JSON.parse(localStorage.getItem(SK))||{}}catch(e){return {}}};
+const dayDel=()=>{try{return JSON.parse(localStorage.getItem(DDK))||{}}catch(e){return {}}};   // deleted days (so a delete reaches other devices)
+const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(o[kk]=x[kk],o),{}):x);
 function toggleDays(){$("dayPanel").classList.toggle("show");renderSaved()}
 function renderSaved(){
   const d=days(),keys=Object.keys(d).sort().reverse();
@@ -935,7 +939,8 @@ const listHasContent=rows=>(rows||[]).some(r=>r&&[r.court,r.type,r.no,r.p1,r.p2,
 function stashCurrentDay(){
   if(!S.date||!listHasContent(S.rows))return false;
   S.rows.forEach((_,i)=>remember(i));
-  const d=days();
+  const d=days(),cur=d[S.date];
+  if(cur&&stable({t:cur.title,p:cur.place,r:cur.rows})===stable({t:S.title,p:S.place,r:S.rows}))return true;   // unchanged: keep its old time so it never overrides a newer edit from another device
   d[S.date]={title:S.title,date:S.date,place:S.place,rows:JSON.parse(JSON.stringify(S.rows)),updatedAt:new Date().toISOString()};
   try{localStorage.setItem(SK,JSON.stringify(d))}catch(e){}
   return true;
@@ -965,14 +970,15 @@ function delDay(k,btn){
   }
   delPending=null;
   const d=days();delete d[k];
-  localStorage.setItem(SK,JSON.stringify(d));pruneCases();renderSaved();scheduleDriveAutosave();toast("Deleted "+fmtDate(k));
+  localStorage.setItem(SK,JSON.stringify(d));
+  try{const t=dayDel();t[k]=new Date().toISOString();localStorage.setItem(DDK,JSON.stringify(t));}catch(e){}pruneCases();renderSaved();scheduleDriveAutosave();toast("Deleted "+fmtDate(k));
 }
 const acctId=u=>u&&(u.sub||u.email)?String(u.sub||u.email).toLowerCase():"";
 const freshState=()=>({title:"Cause List",date:today(),place:"",rows:[blank()],lists:sortLists(JSON.parse(JSON.stringify(DEF))),listsAt:0});
 function bindAccount(u){
   const id=acctId(u);if(!id)return false;
   if(ACCT===id)return false;                       // already open for this account
-  ACCT=id;K=BASE_K+"@"+id;CK=BASE_CK+"@"+id;SK=BASE_SK+"@"+id;RK=BASE_RK+"@"+id;
+  ACCT=id;K=BASE_K+"@"+id;CK=BASE_CK+"@"+id;SK=BASE_SK+"@"+id;RK=BASE_RK+"@"+id;DDK=BASE_DDK+"@"+id;
   try{localStorage.setItem(CLEAN_START_KEY,"done")}catch(e){}
   // Data this browser held before accounts existed goes to the first account that signs in.
   try{
@@ -992,7 +998,7 @@ function bindAccount(u){
 }
 function unbindAccount(){
   clearTimeout(autoDayTimer);
-  ACCT="";K=BASE_K+"@none";CK=BASE_CK+"@none";SK=BASE_SK+"@none";RK=BASE_RK+"@none";REM=[];
+  ACCT="";K=BASE_K+"@none";CK=BASE_CK+"@none";SK=BASE_SK+"@none";RK=BASE_RK+"@none";REM=[];DDK=BASE_DDK+"@none";
   if(remOpen())closeReminders();
   S=freshState();CASES=[];driveFileId="";legacyDriveFileId="";
   try{historyInit()}catch(e){}
@@ -1005,8 +1011,8 @@ function autoSaveDay(){clearTimeout(autoDayTimer);autoDayTimer=setTimeout(writeC
 function writeCurrentDay(){
   if(!ACCT||!S||!S.date||!listHasContent(S.rows))return;
   const d=days(),cur=d[S.date];
-  const mine=JSON.stringify({t:S.title,p:S.place,r:S.rows});
-  if(cur&&JSON.stringify({t:cur.title,p:cur.place,r:cur.rows})===mine)return;
+  const mine=stable({t:S.title,p:S.place,r:S.rows});
+  if(cur&&stable({t:cur.title,p:cur.place,r:cur.rows})===mine)return;
   d[S.date]={title:S.title,date:S.date,place:S.place,rows:JSON.parse(JSON.stringify(S.rows)),updatedAt:new Date().toISOString()};
   try{localStorage.setItem(SK,JSON.stringify(d))}catch(e){}
   if($("dayPanel")&&$("dayPanel").classList.contains("show"))renderSaved();
@@ -1464,6 +1470,8 @@ document.addEventListener("keydown",e=>{
   if(remEditId){remEditId="";remRender();}else closeReminders();
 });
 
+function stepDate(n){if(!ACCT||!S||!S.date)return;switchToDate(remShiftIso(S.date,n));}
+
 /* ---------- Side menu and account ---------- */
 function openSideMenu(){
   $("sideMenu").classList.add("show");$("menuShade").classList.add("show");
@@ -1532,7 +1540,7 @@ let driveBusy = false;
 let driveModifiedTime = "";
 let localDirty = false;
 let lastCloudSnapshot = "";
-const DRIVE_POLL_MS = 7000;
+const DRIVE_POLL_MS = 5000;
 
 function googleStatus(message){
   const el=$("googleStatus");
@@ -1901,6 +1909,10 @@ function resumeGoogleIfNeeded(){
 window.addEventListener("focus",resumeGoogleIfNeeded);
 window.addEventListener("online",resumeGoogleIfNeeded);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumeGoogleIfNeeded();});
+// Pull the other device's latest changes straight away when you return to the app (don't wait for the next poll).
+function syncSoon(){if(document.hidden||!ACCT)return;setTimeout(()=>{if(validGoogleToken())syncFromDrive(false);},400);setTimeout(()=>{if(validGoogleToken())syncFromDrive(false);},2500);}
+window.addEventListener("focus",syncSoon);window.addEventListener("online",syncSoon);window.addEventListener("pageshow",syncSoon);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncSoon();});
 // Keep several open tabs in step (login / logout in one tab applies to the others).
 window.addEventListener("storage",e=>{
   if(e.key!==GOOGLE_SESSION_KEY)return;
@@ -1958,7 +1970,7 @@ function makeDriveBackup(){
   return {
     app:"causelist",v:2,exported:new Date().toISOString(),
     current:{title:S.title,date:S.date,place:S.place,rows:S.rows,lists:S.lists,listsAt:S.listsAt||0},
-    cases:CASES,days:days(),lists:S.lists,listsAt:S.listsAt||0,aliases:xlLearned(),reminders:REM
+    cases:CASES,days:days(),lists:S.lists,listsAt:S.listsAt||0,aliases:xlLearned(),reminders:REM,daysDeleted:dayDel()
   };
 }
 function caseKey(c){return [c.no,c.p1,c.p2,c.court].map(nz).join("| ")}
@@ -1980,7 +1992,14 @@ function mergeCases(a,b){
   });
   return out;
 }
-function mergeDays(a,b){
+function mergeDayDel(a,b){
+  const out={...(a||{})};
+  Object.keys(b||{}).forEach(k=>{if(!out[k]||Date.parse(b[k])>Date.parse(out[k]))out[k]=b[k]});
+  const cut=Date.now()-120*864e5;
+  Object.keys(out).forEach(k=>{if(!(Date.parse(out[k])>cut))delete out[k]});
+  return out;
+}
+function mergeDays(a,b,del){
   const out={...(a||{})};
   Object.keys(b||{}).forEach(k=>{
     if(!out[k])out[k]=b[k];
@@ -1990,7 +2009,18 @@ function mergeDays(a,b){
       if(y>x)out[k]=b[k];
     }
   });
+  Object.keys(out).forEach(k=>{       // a day deleted on any device stays deleted unless it was edited after that
+    const t=Date.parse((del&&del[k])||0)||0;
+    if(t&&t>(Date.parse(out[k].updatedAt||out[k].savedAt||0)||0))delete out[k];
+  });
   return out;
+}
+/* The open list follows the merged copy of its own date (it never jumps to another date). */
+function adoptOpenDay(all){
+  const d=all&&S&&all[S.date];if(!d||!Array.isArray(d.rows))return false;
+  if(stable({t:d.title,p:d.place,r:d.rows})===stable({t:S.title,p:S.place,r:S.rows}))return false;
+  S.title=d.title||S.title;S.place=d.place||"";S.rows=d.rows.length?JSON.parse(JSON.stringify(d.rows)):[blank()];
+  return true;
 }
 function mergeLists(a,b){
   const out={};
@@ -2001,6 +2031,7 @@ function mergeLists(a,b){
   return out;
 }
 function mergeCloudData(data,initial=false){
+  try{writeCurrentDay();}catch(e){}   // first save whatever is on screen, so a newer local edit always wins the merge
   const before=JSON.stringify({S,CASES,days:days(),REM});
   // Court / Type / For lists belong to the account: the most recently edited copy wins as a whole,
   // so removed options stay removed and a new device gets exactly your lists.
@@ -2017,13 +2048,15 @@ function mergeCloudData(data,initial=false){
     localStorage.setItem(XL_LEARN_KEY,JSON.stringify(ma));}catch(e){}
   CASES=mergeCases(CASES,data.cases||[]);saveCases();
   REM=remMerge(REM,data.reminders||[]);try{localStorage.setItem(RK,JSON.stringify(REM))}catch(e){}
-  const mergedDays=mergeDays(days(),data.days||{});localStorage.setItem(SK,JSON.stringify(mergedDays));
+  const mergedDel=mergeDayDel(dayDel(),data.daysDeleted||{});try{localStorage.setItem(DDK,JSON.stringify(mergedDel));}catch(e){}
+  const mergedDays=mergeDays(days(),data.days||{},mergedDel);localStorage.setItem(SK,JSON.stringify(mergedDays));
   // Preserve a populated offline list on first sign-in; merge its saved collections,
   // then upload it. A fresh/empty device adopts the existing cloud working list.
   const localHasWork=(S.title&&S.title!=="Cause List")||!!S.place||S.rows.some(r=>[r.court,r.type,r.no,r.p1,r.p2,r.forr,r.rem].some(v=>nz(v)));
   if(initial && localHasWork)localDirty=true;
   // Current working list is shared too. Pull remote when this device has no unsent edits.
-  if(data.current && ((initial && !localHasWork) || (!initial && !localDirty))){
+  let adopted=false;
+  if(data.current && initial && !localHasWork){
     S={title:data.current.title||"Cause List",date:data.current.date||today(),place:data.current.place||"",
       rows:Array.isArray(data.current.rows)&&data.current.rows.length?data.current.rows:[blank()],
       lists:mergedLists,listsAt:mergedAt};
@@ -2031,12 +2064,14 @@ function mergeCloudData(data,initial=false){
     render();historyInit();
   }else{
     S.lists=mergedLists;S.listsAt=mergedAt;
+    adopted=adoptOpenDay(mergedDays);
     try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}
   }
   pruneCases();
   const after=JSON.stringify({S,CASES,days:days(),REM});
   const changed=before!==after;
   if(changed)render();
+  if(adopted)try{historyInit()}catch(e){}
   remRefresh();
   return changed;
 }
@@ -2069,7 +2104,7 @@ async function syncFromDrive(initial=false){
       return;
     }
     const merged=makeDriveBackup();
-    const comparable=x=>JSON.stringify({current:x.current||null,cases:x.cases||[],days:x.days||{},lists:x.lists||{},listsAt:x.listsAt||0,aliases:x.aliases||{},reminders:remMerge(x.reminders||[],[])});
+    const comparable=x=>stable({cases:(x.cases||[]).slice().sort((p,q)=>String(p.id)<String(q.id)?-1:1),days:x.days||{},daysDeleted:mergeDayDel(x.daysDeleted||{},{}),lists:x.lists||{},listsAt:x.listsAt||0,aliases:x.aliases||{},reminders:remMerge(x.reminders||[],[])});
     if(comparable(merged)!==comparable(result.data)){
       driveBusy=false;await saveToGoogleDrive();driveBusy=true;
     }else localDirty=false;
@@ -2080,16 +2115,20 @@ async function syncFromDrive(initial=false){
 }
 function startDrivePolling(){
   clearInterval(drivePollTimer);
-  drivePollTimer=setInterval(async()=>{if(validGoogleToken()||await ensureGoogleToken())syncFromDrive(false);},DRIVE_POLL_MS);
+  drivePollTimer=setInterval(async()=>{if(document.hidden)return;if(validGoogleToken()||await ensureGoogleToken())syncFromDrive(false);},DRIVE_POLL_MS);
 }
 async function saveToGoogleDrive(){
   if(driveBusy){scheduleDriveAutosave();return;}
   if(!validGoogleToken()&&!(await ensureGoogleToken())){armGoogleResume();return;}
   driveBusy=true;googleStatus("Saving to Google Drive…");
   try{
+    if(!driveFileId)await findDriveFile();
+    if(driveFileId){      // bring in anything another device saved since we last looked, so we never overwrite it
+      const cur=await readDriveState();
+      if(cur&&!cur.unchanged&&!cur.legacy&&cur.data&&cur.data.app==="causelist")mergeCloudData(cur.data,false);
+    }
     const data=JSON.stringify(makeDriveBackup(),null,2);
     const metadata={name:DRIVE_FILE_NAME,mimeType:"application/json"};
-    if(!driveFileId)await findDriveFile();
     let result;
     if(driveFileId){
       const boundary="-------causelist_boundary_"+Date.now();
@@ -2097,7 +2136,7 @@ async function saveToGoogleDrive(){
         JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+
         data+"\r\n--"+boundary+"--";
       result=await driveRequest(
-        "https://www.googleapis.com/upload/drive/v3/files/"+encodeURIComponent(driveFileId)+"?uploadType=multipart",
+        "https://www.googleapis.com/upload/drive/v3/files/"+encodeURIComponent(driveFileId)+"?uploadType=multipart&fields=id,modifiedTime",
         {method:"PATCH",headers:{"Content-Type":"multipart/related; boundary="+boundary},body}
       );
     }else{
@@ -2106,13 +2145,12 @@ async function saveToGoogleDrive(){
         JSON.stringify({...metadata,parents:["appDataFolder"]})+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+
         data+"\r\n--"+boundary+"--";
       result=await driveRequest(
-        "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",
+        "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime",
         {method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body}
       );
       driveFileId=result.id;
     }
-    const meta=await driveRequest("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(driveFileId)+"?fields=modifiedTime");
-    driveModifiedTime=meta.modifiedTime||driveModifiedTime;
+    driveModifiedTime=(result&&result.modifiedTime)||driveModifiedTime;
     localDirty=false;lastCloudSnapshot=data;
     googleStatus("Synced to Google Drive at "+new Date().toLocaleTimeString());
   }catch(err){
