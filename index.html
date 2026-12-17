@@ -304,8 +304,6 @@ html.locked #welcome{display:flex}
       </select>
     </label>
     <button onclick="printCauseList()">Print / Save PDF</button>
-    <label class="pr-opt" title="Print this date's pending reminders under the cause list"><input type="checkbox" id="prRemOn" onchange="setPrintRem()"> Include reminders <span id="prRemN"></span></label>
-    <label class="pr-opt" id="prRemPtsLbl" title="Checked: bullet points. Unchecked: a small table"><input type="checkbox" id="prRemPts" onchange="setPrintRem()"> as points</label>
     <button class="alt" onclick="copyText()">Copy as text</button>
     <button class="alt" onclick="dlCSV()">Download Excel (CSV)</button>
     <span class="sp"></span>
@@ -425,7 +423,7 @@ html.locked #welcome{display:flex}
   <div id="remList"></div>
   <div class="rem-foot">
     <span id="remUndo" class="note" aria-live="polite"></span>
-    <button class="alt" onclick="printRemindersOnly()" title="Print the reminders shown in this tab">🖨 Print</button>
+    <button class="alt" onclick="printRemindersOnly()" title="Print the reminders shown in this tab as bullet points">Print reminders as points</button>
     <button class="alt" id="remClearDone" onclick="remClearDone()">Clear completed</button>
     <button id="remReadAll" onclick="remMarkAllRead()">✓ Mark all as read</button>
   </div>
@@ -1498,15 +1496,10 @@ function stepDate(n){if(!ACCT||!S||!S.date)return;switchToDate(remShiftIso(S.dat
 
 
 /* ---------- Printing reminders ---------- */
-const PRINT_REM_KEY="causelist_print_reminders_v1";
-function printRemPrefs(){try{const p=JSON.parse(localStorage.getItem(PRINT_REM_KEY))||{};return {on:!!p.on,pts:p.pts!==false}}catch(e){return {on:false,pts:true}}}
-function setPrintRem(){
-  const on=$("prRemOn").checked,pts=$("prRemPts").checked;
-  try{localStorage.setItem(PRINT_REM_KEY,JSON.stringify({on,pts}))}catch(e){}
-  $("prRemPtsLbl").classList.toggle("off",!on);
-}
-function loadPrintRem(){
-  const p=printRemPrefs();$("prRemOn").checked=p.on;$("prRemPts").checked=p.pts;$("prRemPtsLbl").classList.toggle("off",!p.on);
+function remPrintDayLabel(iso){
+  const d=new Date(iso+"T00:00:00");
+  const wk=isNaN(d)?"":d.toLocaleDateString("en-IN",{weekday:"long"});
+  return wk+" · "+fmtDate(iso);
 }
 const remPriText=r=>r.pri===2?"Urgent":r.pri===1?"Important":"";
 function remPrintHtml(list,title,pts){
@@ -1515,7 +1508,7 @@ function remPrintHtml(list,title,pts){
   let h='<h3>'+esc(title||"Reminders")+'</h3>';
   dates.forEach(d=>{
     const items=by[d].slice().sort(remSort);
-    h+='<div class="pr-group">'+(dates.length>1?'<div class="pr-day">'+esc(remDayLabel(d))+'</div>':'');
+    h+='<div class="pr-group">'+(dates.length>1?'<div class="pr-day">'+esc(remPrintDayLabel(d))+'</div>':'');
     if(pts){
       h+='<ul>'+items.map(r=>'<li>'+(r.time?'<b>'+fmtTime(r.time)+'</b> – ':'')+esc(r.text)+(r.pri?' <b>('+remPriText(r)+')</b>':'')+'</li>').join('')+'</ul>';
     }else{
@@ -1533,23 +1526,18 @@ function remClearPrint(){
 /* Reminders printed under the cause list (pending ones for the list's date). Returns true if something was added. */
 function remPreparePrint(){
   remClearPrint();
-  if(!printRemPrefs().on||!ACCT)return false;
-  const list=remLive().filter(r=>r.date===S.date&&!r.done);
-  if(!list.length)return false;
-  $("printRem").innerHTML=remPrintHtml(list,"Reminders – "+remDayLabel(S.date),printRemPrefs().pts);
-  document.body.classList.add("print-rem");
-  return true;
+  return false;
 }
 /* Print only the reminders shown in the board's current tab. */
 function printRemindersOnly(){
   const live=remLive().filter(r=>!r.done);
   let list,title;
-  if(remTab==="date"){list=live.filter(r=>r.date===remDate);title="Reminders – "+remDayLabel(remDate);}
+  if(remTab==="date"){list=live.filter(r=>r.date===remDate);title="Reminders – "+remPrintDayLabel(remDate);}
   else if(remTab==="upcoming"){list=live;title="Pending reminders";}
   else{list=live;title="All pending reminders";}
   if(!list.length){toast("No pending reminders to print");return;}
   remClearPrint();
-  $("printRem").innerHTML=remPrintHtml(list,title,printRemPrefs().pts);
+  $("printRem").innerHTML=remPrintHtml(list,title,true);
   document.body.classList.add("print-rem","print-rem-only");
   requestAnimationFrame(()=>window.print());
 }
@@ -2317,7 +2305,6 @@ else{render();}
 renderAccount();
 try{setPrintOrientation(localStorage.getItem(PRINT_ORIENTATION_KEY)||"portrait")}catch(e){setPrintOrientation("portrait")}
 restoreCauseTypography();
-loadPrintRem();
 // Restore the saved Google login on every load (stays until you press Log out).
 if(googleIsRemembered())loadGoogleSession();
 const googleReturned=handleGoogleRedirect();
