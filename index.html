@@ -706,7 +706,7 @@ function render(){
     <td class="cr">${cbHtml(i,'court',r.court)}</td>
     <td class="ty">${cbHtml(i,'type',r.type)}</td>
     <td class="no">${tb(i,'no',r.no,'')}</td>
-    <td class="pt"><div class="pp"><div class="pw${r.ap==='p1'?' sel':''}">${apBox(i,'p1',r)}${tb(i,'p1',r.p1,'Petitioner / Plaintiff')}<span class="apd">●</span></div><span>vs</span><div class="pw${r.ap==='p2'?' sel':''}">${apBox(i,'p2',r)}${tb(i,'p2',r.p2,'Opposite party')}<span class="apd">●</span></div></div></td>
+    <td class="pt"><div class="pp"><div class="pw${r.ap==='p1'?' sel':''}">${apBox(i,'p1',r)}<span class="apd">✔︎</span>${tb(i,'p1',r.p1,'Petitioner / Plaintiff')}</div><span>vs</span><div class="pw${r.ap==='p2'?' sel':''}">${apBox(i,'p2',r)}<span class="apd">✔︎</span>${tb(i,'p2',r.p2,'Opposite party')}</div></div></td>
     <td class="fr">${cbHtml(i,'forr',r.forr)}</td>
     <td>${tb(i,'rem',r.rem,'')}</td>
     <td class="ac"><button class="mv" onclick="mv(${i},-1)">↑</button><button class="mv" onclick="mv(${i},1)">↓</button> <button class="del" onclick="delRow(${i})">✕</button></td>
