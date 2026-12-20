@@ -41,6 +41,9 @@ tbody tr:hover td:not(.sl){background:rgba(228,228,228,.82)}
 td.pt{min-width:300px}
 td.pt .pp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;align-items:start}\ntd.pt .pp>.grow{min-width:0;width:100%}
 td.pt .pp span{color:var(--olive-ink);font-family:var(--cause-font-family);font-size:var(--cause-font-size);font-style:italic;font-weight:700;align-self:start}
+td.pt .pw{display:flex;align-items:flex-start;gap:3px;min-width:0}
+td.pt .pw>.grow{flex:1;min-width:0}
+input.ap{appearance:auto;-webkit-appearance:checkbox;width:14px;height:14px;margin:8px 0 0;padding:0;flex:none;accent-color:var(--acc);cursor:pointer;box-shadow:none}
 td.ac{width:92px;white-space:nowrap}
 td.no{min-width:76px;width:80px;max-width:88px}
 td.cr{min-width:78px;width:84px}
@@ -137,6 +140,7 @@ td select:hover{border-color:var(--line)}
   td.pt .pp span{color:#000000!important;font-family:var(--cause-font-family)!important;font-size:var(--cause-font-size)!important}
   .grow::after,.grow textarea{padding:0!important;border:0!important;font-family:var(--cause-font-family)!important;font-size:var(--cause-font-size)!important;line-height:1.2;color:#000000!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
   .cbi{display:none!important}
+  input.ap{display:inline-block!important;accent-color:#000000;-webkit-print-color-adjust:exact;print-color-adjust:exact;margin:2px 0 0!important}
   body::before,body::after{display:none}
   .card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:none!important}
   .pv{display:block!important;font-family:var(--cause-font-family)!important;font-size:var(--cause-font-size)!important;line-height:1.2;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important}
@@ -472,7 +476,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const fmtDate=v=>v?v.split("-").reverse().join("/"):"";
-const blank=()=>({court:"",type:"",no:"",p1:"",p2:"",forr:"",rem:"",cid:""});
+const blank=()=>({court:"",type:"",no:"",p1:"",p2:"",forr:"",rem:"",cid:"",ap:""});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 function load(){
@@ -682,6 +686,15 @@ document.addEventListener("pointerdown",e=>{
 function tb(i,k,v,ph){
   return `<div class="grow" data-v="${esc(v)}"><textarea rows="1" placeholder="${ph}" oninput="g(this,${i},'${k}')" onchange="remember(${i})" onkeydown="kd(event)" onblur="blurSg()">${esc(v)}</textarea></div>`;
 }
+function apBox(i,k,r){
+  return `<input type="checkbox" class="ap" title="We appear for this party" aria-label="We appear for this party"${r.ap===k?' checked':''} onchange="setAp(${i},'${k}',this.checked)">`;
+}
+function setAp(i,k,on){
+  historyCheckpoint();
+  S.rows[i].ap=on?k:"";persist();
+  const row=document.querySelectorAll("#rows tr")[i];
+  if(row)row.querySelectorAll("input.ap").forEach((c,j)=>{c.checked=on&&(j===0?"p1":"p2")===k});
+}
 function render(){
   $("title").value=S.title;$("date").value=S.date;$("place").value=S.place;remChip();
   RENDERING=true;$("rows").innerHTML=S.rows.map((r,i)=>`<tr>
@@ -689,7 +702,7 @@ function render(){
     <td class="cr">${cbHtml(i,'court',r.court)}</td>
     <td class="ty">${cbHtml(i,'type',r.type)}</td>
     <td class="no">${tb(i,'no',r.no,'')}</td>
-    <td class="pt"><div class="pp">${tb(i,'p1',r.p1,'Petitioner / Plaintiff')}<span>vs</span>${tb(i,'p2',r.p2,'Opposite party')}</div></td>
+    <td class="pt"><div class="pp"><div class="pw">${apBox(i,'p1',r)}${tb(i,'p1',r.p1,'Petitioner / Plaintiff')}</div><span>vs</span><div class="pw">${apBox(i,'p2',r)}${tb(i,'p2',r.p2,'Opposite party')}</div></div></td>
     <td class="fr">${cbHtml(i,'forr',r.forr)}</td>
     <td>${tb(i,'rem',r.rem,'')}</td>
     <td class="ac"><button class="mv" onclick="mv(${i},-1)">↑</button><button class="mv" onclick="mv(${i},1)">↓</button> <button class="del" onclick="delRow(${i})">✕</button></td>
