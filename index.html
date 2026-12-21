@@ -43,7 +43,6 @@ td.pt .pp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);ga
 td.pt .pp span{color:var(--olive-ink);font-family:var(--cause-font-family);font-size:var(--cause-font-size);font-style:italic;font-weight:700;align-self:start}
 td.pt .pw{display:flex;align-items:flex-start;gap:3px;min-width:0}
 td.pt .pw>.grow{flex:1;min-width:0}
-td.pt .pp .apd{display:none}
 input.ap{appearance:auto;-webkit-appearance:checkbox;width:14px;height:14px;margin:8px 0 0;padding:0;flex:none;accent-color:var(--acc);cursor:pointer;box-shadow:none}
 td.ac{width:92px;white-space:nowrap}
 td.no{min-width:76px;width:80px;max-width:88px}
@@ -144,7 +143,7 @@ td select:hover{border-color:var(--line)}
   input.ap{display:none!important}
   td.pt .pw{justify-content:center;align-items:baseline;gap:4px}
   td.pt .pw>.grow{flex:0 1 auto;width:auto}
-  td.pt .pw.sel .apd{display:inline!important;font-style:normal!important;font-weight:400!important;color:#000000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  td.pt .pw.sel .grow textarea{text-decoration:underline!important;text-decoration-thickness:1px;text-underline-offset:2px}
   body::before,body::after{display:none}
   .card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:none!important}
   .pv{display:block!important;font-family:var(--cause-font-family)!important;font-size:var(--cause-font-size)!important;line-height:1.2;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important}
@@ -695,7 +694,7 @@ function apBox(i,k,r){
 }
 function setAp(i,k,on){
   historyCheckpoint();
-  S.rows[i].ap=on?k:"";persist();
+  S.rows[i].ap=on?k:"";persist();remember(i);
   const row=document.querySelectorAll("#rows tr")[i];
   if(row)row.querySelectorAll(".pw").forEach((w,j)=>{const sel=on&&(j===0?"p1":"p2")===k;w.classList.toggle("sel",sel);const c=w.querySelector("input.ap");if(c)c.checked=sel});
 }
@@ -706,7 +705,7 @@ function render(){
     <td class="cr">${cbHtml(i,'court',r.court)}</td>
     <td class="ty">${cbHtml(i,'type',r.type)}</td>
     <td class="no">${tb(i,'no',r.no,'')}</td>
-    <td class="pt"><div class="pp"><div class="pw${r.ap==='p1'?' sel':''}">${apBox(i,'p1',r)}<span class="apd">✔︎</span>${tb(i,'p1',r.p1,'Petitioner / Plaintiff')}</div><span>vs</span><div class="pw${r.ap==='p2'?' sel':''}">${apBox(i,'p2',r)}<span class="apd">✔︎</span>${tb(i,'p2',r.p2,'Opposite party')}</div></div></td>
+    <td class="pt"><div class="pp"><div class="pw${r.ap==='p1'?' sel':''}">${apBox(i,'p1',r)}${tb(i,'p1',r.p1,'Petitioner / Plaintiff')}</div><span>vs</span><div class="pw${r.ap==='p2'?' sel':''}">${apBox(i,'p2',r)}${tb(i,'p2',r.p2,'Opposite party')}</div></div></td>
     <td class="fr">${cbHtml(i,'forr',r.forr)}</td>
     <td>${tb(i,'rem',r.rem,'')}</td>
     <td class="ac"><button class="mv" onclick="mv(${i},-1)">↑</button><button class="mv" onclick="mv(${i},1)">↓</button> <button class="del" onclick="delRow(${i})">✕</button></td>
@@ -787,8 +786,8 @@ function remember(i){
   let c=findCaseForRow(r,i);
   if(!c){c={id:uid()};CASES.push(c)}
   const next={court:r.court,type:r.type,no:r.no.trim(),p1:r.p1.trim(),p2:r.p2.trim()};
-  const changed=Object.keys(next).some(k=>c[k]!==next[k]);
-  Object.assign(c,next);
+  const changed=Object.keys(next).some(k=>c[k]!==next[k])||(c.ap||"")!==(r.ap||"");
+  Object.assign(c,next,{ap:r.ap||""});
   if(changed||!c.updated)c.updated=Date.now();
   r.cid=c.id;persist();saveCases();
 }
@@ -812,7 +811,7 @@ function pick(n){
   const c=sg.items[n];if(!c)return;
   historyCheckpoint();
   const r=S.rows[sg.i];
-  Object.assign(r,{court:c.court,type:c.type,no:c.no,p1:c.p1,p2:c.p2,cid:c.id});
+  Object.assign(r,{court:c.court,type:c.type,no:c.no,p1:c.p1,p2:c.p2,cid:c.id,ap:c.ap||""});
   const ri=sg.i;persist();hideSg();render();toast("Case details filled");
   const tr=$("rows").children[ri];if(tr){const sl=tr.querySelectorAll(".cbi");sl[sl.length-1].focus()}
 }
@@ -1262,7 +1261,7 @@ function restore(inp){
     (d.cases||[]).forEach(c=>{
       if(!c||!(c.no||c.p1||c.p2))return;
       if(CASES.some(x=>(c.id&&x.id===c.id)||(nz(x.no)===nz(c.no)&&nz(x.p1)===nz(c.p1)&&nz(x.p2)===nz(c.p2)&&nz(x.court)===nz(c.court))))return;
-      CASES.push({id:(c.id&&!CASES.some(x=>x.id===c.id))?c.id:uid(),court:c.court||"",type:c.type||"",no:c.no||"",p1:c.p1||"",p2:c.p2||"",updated:c.updated||Date.now()});nc++;
+      CASES.push({id:(c.id&&!CASES.some(x=>x.id===c.id))?c.id:uid(),court:c.court||"",type:c.type||"",no:c.no||"",p1:c.p1||"",p2:c.p2||"",ap:c.ap||"",updated:c.updated||Date.now()});nc++;
     });
     saveCases();
     // Saved days: a day I already have is never replaced; only rows it does not contain yet are added to it.
