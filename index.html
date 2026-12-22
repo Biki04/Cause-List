@@ -10,15 +10,23 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --cause-font-family:'Times New Roman',Times,serif; --cause-font-size:14px;
-  --bg:#fff9e6; --paper:#fffdf6; --ink:#121212; --mut:#4a4a4a; --line:#121212; --acc:#121212; --acc2:#f4f4f0;
+  --cause-font-family:''Times New Roman'',Times,serif; --cause-font-size:14px;
+  --bg:#fff9e6; --paper:#fffdf6; --ink:#121212; --mut:#4a4a4a; --muted:#666; --line:#121212; --acc:#121212; --acc2:#f4f4f0;
   --yellow:#f4e76e; --pink:#ff8fb3; --cyan:#8be3d9; --lime:#c9f26d; --orange:#ffb067; --violet:#cdb7ff; --red:#e84d3d;
   --shadow:5px 5px 0 #121212; --shadow-sm:3px 3px 0 #121212; --radius:2px;
+  --field-bg:#fff; --field-hover:#fffef8; --row-alt:#fffdf0; --row-hover:#f2fbff; --row-focus:#fff6bf; --menu-bg:#fff9e6; --shade:rgba(18,18,18,.45);
+}
+html[data-theme="dark"]{
+  --bg:#161616; --paper:#1f1f1a; --ink:#f5f1e6; --mut:#d2ccc0; --muted:#b8b1a3; --line:#f5f1e6; --acc:#f5f1e6; --acc2:#2a2a24;
+  --yellow:#d8c84f; --pink:#d96d93; --cyan:#5fbfb2; --lime:#98be4a; --orange:#d98a4d; --violet:#9a86cc;
+  --shadow:5px 5px 0 #000; --shadow-sm:3px 3px 0 #000;
+  --field-bg:#262621; --field-hover:#2f2f28; --row-alt:#23231e; --row-hover:#2a332f; --row-focus:#3a3522; --menu-bg:#1a1a17; --shade:rgba(0,0,0,.6);
 }
 *{box-sizing:border-box}
 html,body{background:var(--bg)}
-body{margin:0;font:16px/1.45 'Space Grotesk',system-ui,-apple-system,sans-serif;color:var(--ink);min-height:100vh;
-  background:radial-gradient(circle at 1px 1px, rgba(18,18,18,.08) 1px, transparent 1px) 0 0/22px 22px,linear-gradient(180deg,#fff9e6 0%, #fff6d6 100%);}
+body{margin:0;font:16px/1.45 ''Space Grotesk'',system-ui,-apple-system,sans-serif;color:var(--ink);min-height:100vh;
+  background:radial-gradient(circle at 1px 1px, rgba(18,18,18,.08) 1px, transparent 1px) 0 0/22px 22px,linear-gradient(180deg,var(--bg) 0%, var(--bg) 100%);}
+html[data-theme="dark"] body{background:radial-gradient(circle at 1px 1px, rgba(245,241,230,.06) 1px, transparent 1px) 0 0/22px 22px,linear-gradient(180deg,#161616 0%, #111111 100%);}
 .wrap{max-width:1180px;margin:0 auto;padding:18px 14px 40px}
 .card{background:var(--paper);border:3px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:18px;box-shadow:var(--shadow);position:relative;}
 .card:hover{box-shadow:6px 6px 0 #121212}
@@ -224,6 +232,17 @@ html.locked #welcome{display:flex}
   #printRem th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
+<style id="table-fix-style">
+#causeTable td:hover .cbi{display:block}
+#causeTable td:hover .pv{display:none!important}
+#causeTable td .pv:empty:before{content:attr(data-placeholder);color:var(--muted)}
+#causeTable td.pt .pv{text-align:left}
+#causeTable td.pt .grow textarea{text-align:left}
+#causeTable td.pt .cbi{text-align:left}
+#causeTable td.no .grow textarea,#causeTable td.no .pv{font-family:'IBM Plex Mono',monospace;font-size:12px}
+#causeTable td.sl,#causeTable td.ac{vertical-align:middle}
+@media (max-width:700px){#causeTable{min-width:980px}.wrap{padding:10px}.card{padding:12px}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -260,14 +279,14 @@ html.locked #welcome{display:flex}
       <tbody id="rows"></tbody>
     </table>
   </div>
-  <div class="bar noprint" style="margin-top:10px">
+    <div class="bar noprint" style="margin-top:14px">
     <button class="tl" onclick="addRow()">+ Add case</button>
-    <button class="alt" onclick="addRow(true)">+ Copy last row's court &amp; type</button>
-    <button onclick="sortCourt()" title="Sort rows using the order in Edit dropdown lists → Court options">⇅ Sort by Court List</button>
-    <button class="alt history-btn" id="undoBtn" onclick="historyUndo()" title="Undo last change (Ctrl+Z)" aria-label="Undo last change" disabled>↶ Undo</button>
-    <button class="alt history-btn" id="redoBtn" onclick="historyRedo()" title="Redo last undone change (Ctrl+Y)" aria-label="Redo last undone change" disabled>↷ Redo</button>
+    <button class="alt" onclick="addRow(true)">+ Copy last court &amp; type</button>
+    <button class="alt" onclick="sortCourt()" title="Sort rows using the order in Edit dropdown lists -> Court options">Sort by court list</button>
     <span class="sp"></span>
-    <span class="note" id="count"></span>
+    <button class="alt history-btn" id="undoBtn" onclick="historyUndo()" title="Undo last change (Ctrl+Z)" aria-label="Undo last change" disabled>Undo</button>
+    <button class="alt history-btn" id="redoBtn" onclick="historyRedo()" title="Redo last undone change (Ctrl+Y)" aria-label="Redo last undone change" disabled>Redo</button>
+    <span class="note" id="count" style="min-width:70px;text-align:right"></span>
   </div>
   <div class="note noprint" style="margin-top:7px">Court order follows <strong>Edit dropdown lists → Court options</strong> from top to bottom. Courts not in that list are kept at the end; rows within the same court keep their current order.</div>
   <div class="note noprint" style="margin-top:4px">Tip: Court, Type and For cells are searchable dropdowns — type a few letters, use ↑ / ↓ to choose, then press Enter. Case number and party fields also suggest saved cases as you type.</div>
@@ -561,12 +580,25 @@ function cbHide(){
 function cbPos(){
   const el=cb.el;if(!el||!cbOpen())return;
   const rc=el.getBoundingClientRect();
-  if(rc.bottom<0||rc.top>innerHeight){cbHide();return}
-  cbBox.style.minWidth=Math.max(rc.width,150)+"px";
-  cbBox.style.left=Math.max(4,Math.min(rc.left,innerWidth-Math.max(rc.width,150)-4))+"px";
-  cbBox.style.top=rc.bottom+2+"px";
-  const h=cbBox.offsetHeight;
-  if(rc.bottom+h>innerHeight-4&&rc.top>h)cbBox.style.top=(rc.top-h-2)+"px";
+  if(rc.bottom<-40||rc.top>innerHeight+40||rc.right<0||rc.left>innerWidth){cbHide();return}
+  const minW=Math.max(rc.width,180);
+  const maxLeft=Math.max(4, innerWidth - minW - 4);
+  const left=Math.max(4, Math.min(rc.left, maxLeft));
+  cbBox.style.position="fixed";
+  cbBox.style.minWidth=minW+"px";
+  cbBox.style.maxWidth=Math.min(Math.max(rc.width,420), innerWidth-8)+"px";
+  cbBox.style.left=left+"px";
+  cbBox.style.top=(rc.bottom+4)+"px";
+  const h=cbBox.offsetHeight||0;
+  const spaceBelow=innerHeight-rc.bottom-8;
+  const spaceAbove=rc.top-8;
+  if(h>spaceBelow && spaceAbove>spaceBelow){
+    const top=Math.max(4, rc.top - Math.min(h,Math.max(120,spaceAbove)) - 4);
+    cbBox.style.top=top+"px";
+    cbBox.style.maxHeight=Math.max(120, Math.min(280,spaceAbove))+"px";
+  } else {
+    cbBox.style.maxHeight=Math.max(120, Math.min(280,spaceBelow))+"px";
+  }
 }
 function cbMark(){
   [...cbBox.children].forEach((d,n)=>{
@@ -591,15 +623,17 @@ function cbShow(el,q){
   const typed=String(q||"").trim();
   if(typed&&!L.some(o=>nz(o)===n)){cb.custom=items.length;items.push(typed);}
   cb.el=el;cb.items=items;
-  if(!items.length){cbHide();cb.sel=-1;return}
+  if(!items.length){cbHide();cb.sel=-1;el.setAttribute('aria-expanded','false');return}
   const cur=S.rows[+el.dataset.i][el.dataset.k];
   cb.sel=n?0:items.indexOf(cur);
   cbBox.setAttribute("role","listbox");
   cbBox.innerHTML=items.map((o,j)=>`<div role="option" aria-selected="${j===cb.sel}" onmousedown="event.preventDefault();cbPick(${j},false)">${j===cb.custom?'✎ Use “'+esc(o)+'” <span class="note">(custom, not added to list)</span>':esc(o)}</div>`).join("");
   cbBox.style.display="block";
+  cbBox.style.position="fixed";
   el.setAttribute("aria-autocomplete","list");
   el.setAttribute("aria-expanded","true");
   cbPos();cbMark();
+  requestAnimationFrame(()=>{ if(cbOpen()) cbPos(); });
 }
 function cbFocus(el){el.select();cbShow(el,"")}
 function cbSet(el,val){
@@ -2271,6 +2305,9 @@ function setCauseFontSize(value){
   const family=document.getElementById("causeFontFamily")?.value||"times";
   applyCauseTypography(family,Number(value),true);
 }
+function getSavedTheme(){ try{ const t=localStorage.getItem(THEME_KEY); return t==='dark'?'dark':'light'; }catch{ return 'light'; } }
+function applyTheme(theme,save){ const next = theme==='dark' ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', next); const btn = document.getElementById('themeToggleBtn'); if(btn) btn.textContent = 'Dark mode: ' + (next==='dark' ? 'On' : 'Off'); const meta = document.querySelector('meta[name=theme-color]'); if(meta) meta.setAttribute('content', next==='dark' ? '#161616' : '#f4e76e'); if(save!==false){ try{localStorage.setItem(THEME_KEY,next);}catch{} } return next; }
+function toggleTheme(){ const cur = document.documentElement.getAttribute('data-theme')==='dark' ? 'dark' : 'light'; applyTheme(cur==='dark'?'light':'dark', true); }
 function restoreCauseTypography(){
   let saved={};
   try{saved=JSON.parse(localStorage.getItem(CAUSE_STYLE_KEY)||"{}")||{}}catch(e){}
@@ -2304,6 +2341,7 @@ if(googleUser&&acctId(googleUser)){bindAccount(googleUser);toast("Welcome back, 
 else{render();}
 renderAccount();
 try{setPrintOrientation(localStorage.getItem(PRINT_ORIENTATION_KEY)||"portrait")}catch(e){setPrintOrientation("portrait")}
+applyTheme(getSavedTheme(),false);
 restoreCauseTypography();
 loadPrintRem();
 // Restore the saved Google login on every load (stays until you press Log out).
