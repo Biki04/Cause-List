@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --cause-font-family:''Times New Roman'',Times,serif; --cause-font-size:14px;
+  --cause-font-family:'Times New Roman',Times,serif; --cause-font-size:14px;
   --bg:#fff9e6; --paper:#fffdf6; --ink:#121212; --mut:#4a4a4a; --muted:#666; --line:#121212; --acc:#121212; --acc2:#f4f4f0;
   --yellow:#f4e76e; --pink:#ff8fb3; --cyan:#8be3d9; --lime:#c9f26d; --orange:#ffb067; --violet:#cdb7ff; --red:#e84d3d;
   --shadow:5px 5px 0 #121212; --shadow-sm:3px 3px 0 #121212; --radius:2px;
@@ -24,7 +24,7 @@ html[data-theme="dark"]{
 }
 *{box-sizing:border-box}
 html,body{background:var(--bg)}
-body{margin:0;font:16px/1.45 ''Space Grotesk'',system-ui,-apple-system,sans-serif;color:var(--ink);min-height:100vh;
+body{margin:0;font:16px/1.45 'Space Grotesk',system-ui,-apple-system,sans-serif;color:var(--ink);min-height:100vh;
   background:radial-gradient(circle at 1px 1px, rgba(18,18,18,.08) 1px, transparent 1px) 0 0/22px 22px,linear-gradient(180deg,var(--bg) 0%, var(--bg) 100%);}
 html[data-theme="dark"] body{background:radial-gradient(circle at 1px 1px, rgba(245,241,230,.06) 1px, transparent 1px) 0 0/22px 22px,linear-gradient(180deg,#161616 0%, #111111 100%);}
 .wrap{max-width:1180px;margin:0 auto;padding:18px 14px 40px}
@@ -243,6 +243,42 @@ html.locked #welcome{display:flex}
 #causeTable td.sl,#causeTable td.ac{vertical-align:middle}
 @media (max-width:700px){#causeTable{min-width:980px}.wrap{padding:10px}.card{padding:12px}}
 </style>
+<style id="layout-fix">
+.wrap{padding:10px 12px 20px}.card{padding:12px;margin-bottom:12px}.menu-top{padding:8px 12px;margin-bottom:12px}.brand-mark{width:38px;height:38px}.brand h1{font-size:22px}
+.head{gap:10px;align-items:start}.head input,.date-nav .mv{min-height:40px;padding-top:6px;padding-bottom:6px}label{margin-bottom:4px}.rem-chip{margin-top:6px;padding:4px 8px}
+.bar{padding:8px;gap:8px}.bar button{padding:7px 12px}.bar select{min-height:36px}
+#causeTable{min-width:960px}
+#causeTable,#causeTable th,#causeTable td,#causeTable td *:not(button){font-family:var(--cause-font-family)!important;font-size:var(--cause-font-size)!important;line-height:1.25!important;letter-spacing:0}
+#causeTable th{padding:6px 4px;text-transform:none;overflow-wrap:normal}
+#causeTable td{padding:2px;min-width:0;max-width:none}
+#causeTable th:nth-child(1){width:44px}#causeTable th:nth-child(2){width:9%}#causeTable th:nth-child(3){width:10%}#causeTable th:nth-child(4){width:11%}#causeTable th:nth-child(5){width:32%}#causeTable th:nth-child(6){width:12%}#causeTable th:nth-child(8){width:112px}
+#causeTable td.ac{padding:2px;text-align:center}#causeTable td.ac button{padding:3px 6px;min-width:0;font-size:13px;box-shadow:none;border-width:2px}
+#causeTable td.pt .pp{display:flex;flex-direction:column;align-items:stretch;gap:0}
+#causeTable td.pt .pp>span{align-self:center;background:none;border:0;box-shadow:none;padding:0;font-style:italic;font-weight:400}
+#causeTable td.pt .pw{align-items:center;gap:4px}#causeTable input.ap{margin:0;width:15px;height:15px;min-height:15px}
+#causeTable td.pt .grow textarea,#causeTable td.pt .grow::after{text-align:center}
+#causeTable .grow textarea,#causeTable .grow::after{padding:1px 4px;border-width:1px;min-height:20px}
+#causeTable td.pt .pp>span{line-height:1!important}
+#causeTable td.cr,#causeTable td.ty,#causeTable td.fr{position:relative;height:34px}
+#causeTable td .cbi{display:block!important;position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;padding:2px 18px 2px 4px}
+#causeTable td .cbi:focus{opacity:1;transform:none;background-color:var(--field-bg)}
+#causeTable td .pv{display:block!important;padding:3px 2px}#causeTable td .cbi:focus+.pv{visibility:hidden}
+#dayPanel.show,#mgr.show{max-width:1180px;margin:0 auto 20px;padding:0 12px}
+@media print{
+ body{min-height:0;background:#fff!important}
+ #dayPanel,#mgr,#srch,#srchDetail,#welcome{display:none!important}
+ #printHead,#printHead *{font-family:var(--cause-font-family)!important}
+ #causeTable tbody tr:last-child td{border-bottom:1px solid #000}
+ #causeTable{min-width:0}.tw{overflow:visible}
+ #causeTable th:nth-child(1){width:6%}#causeTable th:nth-child(2){width:9%}#causeTable th:nth-child(3){width:10%}#causeTable th:nth-child(4){width:12%}#causeTable th:nth-child(5){width:37%}#causeTable th:nth-child(6){width:12%}#causeTable th:nth-child(7){width:14%}
+ #causeTable th,#causeTable td{padding:2px 3px!important;height:auto!important}
+ #causeTable td .cbi{display:none!important}#causeTable td .pv{visibility:visible!important;padding:0;min-height:0}
+ #causeTable .grow textarea,#causeTable .grow::after{min-height:0;padding:0!important}
+ #causeTable td.pt .pw{justify-content:center}#causeTable td.pt .pw>.grow{flex:1;width:100%}
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -555,6 +591,7 @@ function historyUndo(){historyApply(undoHistory,redoHistory,"Undo");}
 function historyRedo(){historyApply(redoHistory,undoHistory,"Redo");}
 document.addEventListener("keydown",e=>{
   if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
+  if(e.target.matches&&e.target.matches("input,textarea")&&!e.target.closest("#causeTable,#title,#place"))return;
   const key=e.key.toLowerCase();
   if(key==="z"){
     e.preventDefault();
@@ -563,11 +600,11 @@ document.addEventListener("keydown",e=>{
     e.preventDefault();historyRedo();
   }
 });
-function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1600)}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1600)}
 
 /* ---------- type-to-search dropdown cells ---------- */
 function cbHtml(i,k,v){
-  return `<input class="cbi" value="${esc(v)}" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-haspopup="listbox" aria-expanded="false" title="Type to search options; use arrow keys and Enter to select" data-i="${i}" data-k="${k}" onfocus="cbFocus(this)" oninput="cbShow(this,this.value)" onkeydown="cbKey(event)" onblur="cbBlur(this)"><span class="pv" role="button" tabindex="0" title="Click or press Enter to edit" onclick="this.previousElementSibling.focus()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.previousElementSibling.focus()}">${esc(v)}</span>`;
+  return `<input class="cbi" value="${esc(v)}" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-haspopup="listbox" aria-expanded="false" title="Type to search options; use arrow keys and Enter to select" data-i="${i}" data-k="${k}" onfocus="cbFocus(this)" oninput="cbShow(this,this.value)" onkeydown="cbKey(event)" onblur="cbBlur(this)"><span class="pv" onclick="this.previousElementSibling.focus()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.previousElementSibling.focus()}">${esc(v)}</span>`;
 }
 let cb={el:null,items:[],sel:-1,hold:false},cbT=0,RENDERING=false;
 const cbBox=$("cb");
@@ -929,7 +966,7 @@ function saveHistRemark(i,j,val){
 function closeCaseDetail(){$("srchDetail").classList.remove("show")}
 function openDayFromSearch(k){closeCaseDetail();closeSearch();openDay(k)}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("srchDetail").classList.contains("show"))closeCaseDetail();else if($("srch").classList.contains("show"))closeSearch()}});
-function toggleMgr(){$("mgr").classList.toggle("show");renderMgr()}
+function toggleMgr(){$("mgr").classList.toggle("show");renderMgr();if($("mgr").classList.contains("show"))setTimeout(()=>$("mgr").scrollIntoView({behavior:"smooth"}),50)}
 function renderMgr(){
   if(!$("mgr").classList.contains("show"))return;
   const q=nz($("mgrQ").value);
@@ -969,7 +1006,7 @@ function resetLists(){historyCheckpoint();S.lists=sortLists(JSON.parse(JSON.stri
 const days=()=>{try{return JSON.parse(localStorage.getItem(SK))||{}}catch(e){return {}}};
 const dayDel=()=>{try{return JSON.parse(localStorage.getItem(DDK))||{}}catch(e){return {}}};   // deleted days (so a delete reaches other devices)
 const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(o[kk]=x[kk],o),{}):x);
-function toggleDays(){$("dayPanel").classList.toggle("show");renderSaved()}
+function toggleDays(){$("dayPanel").classList.toggle("show");renderSaved();if($("dayPanel").classList.contains("show"))setTimeout(()=>$("dayPanel").scrollIntoView({behavior:"smooth"}),50)}
 function renderSaved(){
   const d=days(),keys=Object.keys(d).sort().reverse();
   $("dayList").innerHTML=keys.length?keys.map(k=>`<div class="dr"><span><b>${fmtDate(k)}</b>${d[k].place?" – "+esc(d[k].place):""} <span class="note">(${(d[k].rows||[]).length} cases)</span></span><span><button class="alt" onclick="openDay('${k}')">Open</button> <button class="del" onclick="delDay('${k}',this)">Delete</button></span></div>`).join(""):'<div class="dr note">No saved days yet. Use "Save this day".</div>';
@@ -1015,6 +1052,7 @@ function delDay(k,btn){
     return;
   }
   delPending=null;
+  if(k===S.date){historyCheckpoint();clearTimeout(autoDayTimer);S.rows=[blank()];persist();render();}
   const d=days();delete d[k];
   localStorage.setItem(SK,JSON.stringify(d));
   try{const t=dayDel();t[k]=new Date().toISOString();localStorage.setItem(DDK,JSON.stringify(t));}catch(e){}pruneCases();renderSaved();scheduleDriveAutosave();toast("Deleted "+fmtDate(k));
@@ -2328,6 +2366,7 @@ function printCauseList(){
   // Let the browser apply the selected page box before opening the print dialog.
   requestAnimationFrame(()=>window.print());
 }
+window.addEventListener("beforeprint",()=>{if(!document.body.classList.contains("print-rem"))remPreparePrint()});
 window.addEventListener("afterprint",()=>{
   remClearPrint();
   // Keep the chosen orientation selected for the next print; do not reset it.
