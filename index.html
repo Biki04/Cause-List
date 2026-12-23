@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#2e2e2e">
+<meta name="theme-color" content="#ffd93d">
 <title>Cause List</title>
 <style>
 :root{--cause-font-family:'Times New Roman',Times,serif;--cause-font-size:14px;--bg:#f8f8f8;--card:#ffffff;--ink:#232323;--mut:#6a6a6a;--line:#d9d9d9;--acc:#2e2e2e;--acc2:#ededed;--teal:#919191;--olive-ink:#454545;--p1:#9c9c9c;--p2:#d2d2d2;--p3:#2e2e2e;--p4:#919191;--p5:#cacaca;--teal2:#e4e4e4;--red:#4d4d4d;--glass:rgba(255,255,255,.58);--glass-line:rgba(255,255,255,.76)}
@@ -197,141 +197,7 @@ html.locked #welcome{display:flex}
 @media (prefers-reduced-motion:reduce){.rem-badge::after{animation:none;display:none}}
 .date-nav{display:flex;gap:4px;align-items:stretch}.date-nav input{flex:1;min-width:0;width:auto}.date-nav .mv{flex:0 0 auto;min-width:30px;padding:0 6px;font-size:13px}
 .rem-chip{margin-top:5px;width:100%;font-size:12px;padding:4px 6px}
-#remShade{position:fixed;inset:0;z-index:90;background:rgba(30,30,30,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:none}
-#remShade.show{display:block}
-#remBoard{position:fixed;z-index:91;left:50%;top:50%;width:min(620px,94vw);max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;background:#fafafa;border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.38);padding:14px;visibility:hidden;opacity:0;pointer-events:none;transform:translate(-50%,-47%) scale(.98);transition:opacity .18s,transform .18s,visibility .18s}
-#remBoard.show{visibility:visible;opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
-.rem-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.rem-head h2{margin:0;font-size:21px;color:var(--acc)}
-.rem-date{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.rem-date input{flex:1;min-width:130px;width:auto;text-align:center}
-.rem-add{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff}
-.rem-add input,.rem-add select{width:auto;min-width:0}
-.rem-add #remText{width:100%}
-.rem-tabs{display:flex;gap:6px;margin:10px 0 8px;flex-wrap:wrap}
-.rem-tabs button.on,.rem-tabs button.on:hover{background:var(--acc);border-color:var(--acc);color:#fff}
-#remList{flex:1;min-height:150px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px}
-.rem-sec{margin:10px 2px 2px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.rem-group{margin-bottom:8px}
-.rem-gh{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--acc);font-weight:700;padding:6px 2px 4px;margin-bottom:5px}
-.rem-gh:hover{background:rgba(0,0,0,.05);box-shadow:none}
-.rem-gh small{color:var(--mut);font-weight:400}
-.rem-item{display:flex;gap:9px;align-items:flex-start;padding:9px 9px 9px 10px;margin-bottom:6px;background:#fff;border:1px solid var(--line);border-left:5px solid #c4c4c4;border-radius:9px}
-.rem-item.p1{border-left-color:#777}
-.rem-item.p2{border-left-color:#111}
-.rem-item.done .rem-body,.rem-item.done .rem-chk{opacity:.5}
-.rem-item.done .rem-text{text-decoration:line-through}
-.rem-item.editing{display:block;border-left-color:var(--acc)}
-.rem-chk{width:19px;height:19px;min-width:19px;padding:0;margin:2px 0 0;accent-color:#2e2e2e;cursor:pointer;box-shadow:none}
-.rem-body{flex:1;min-width:0}
-.rem-text{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);font-size:16px}
-.rem-meta{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center;margin-top:3px;font-size:12.5px;color:var(--mut)}
-.rem-new{background:#d92d20;color:#fff;border-radius:9px;padding:0 7px;font:700 10px/16px Arial,Helvetica,sans-serif;letter-spacing:.05em}
-.rem-tag{border:1px solid #888;border-radius:9px;padding:0 7px;font-size:11px;color:#333;font-weight:700}
-.rem-od{color:#111;font-weight:700;text-decoration:underline}
-.rem-acts{display:flex;gap:4px;flex-shrink:0}
-.rem-acts button{white-space:nowrap}
-.rem-edit textarea{min-height:52px;resize:vertical}
-.rem-erow{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
-.rem-erow input,.rem-erow select{flex:1;min-width:110px;width:auto}
-.rem-empty{padding:34px 12px;text-align:center;color:var(--mut)}
-.rem-foot{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-#remUndo{margin-right:auto}
-#remUndo button{padding:3px 9px;margin-left:6px}
-@media(max-width:560px){
-  #remBoard{padding:11px;max-height:92dvh}
-  .rem-add{grid-template-columns:1fr 1fr}.rem-add #remText{grid-column:1/-1}.rem-add button{grid-column:1/-1}
-  .rem-item{flex-wrap:wrap}.rem-acts{width:100%;justify-content:flex-end}
-}
-@media print{#remShade,#remBoard,.rem-chip,.rem-btn{display:none!important}}
-
-/* Printing reminders */
-.pr-opt{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:14px;color:var(--acc);cursor:pointer;white-space:nowrap}
-.pr-opt input{width:17px;height:17px;min-width:17px;padding:0;margin:0;accent-color:#2e2e2e;box-shadow:none;cursor:pointer}
-.pr-opt.off{opacity:.45}
-#printRem{display:none}
-@media print{
-  body.print-rem #printRem{display:block;margin-top:12px;color:#000;font-family:var(--cause-font-family);font-size:var(--cause-font-size);line-height:1.3}
-  body.print-rem-only .wrap>.card{display:none!important}
-  #printRem h3{margin:0 0 4px;font-size:1.1em;border-bottom:1px solid #000;padding-bottom:2px;break-after:avoid}
-  #printRem .pr-group{margin-bottom:9px;break-inside:avoid}
-  #printRem .pr-day{font-weight:700;margin:6px 0 2px;break-after:avoid}
-  #printRem ul{margin:0;padding-left:20px}
-  #printRem li{margin:1px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-  #printRem table{width:100%;border-collapse:collapse;table-layout:fixed}
-  #printRem th,#printRem td{border:1px solid #000;padding:2px 4px;text-align:left;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}
-  #printRem th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-}
-</style>
-</head>
-<body>
-<div class="wrap">
-<div class="menu-top noprint"><button class="alt" onclick="openSideMenu()" aria-label="Open side menu">☰ Menu</button> <button class="alt rem-btn" id="remBtn" onclick="openReminders()" aria-label="Open reminder board">🔔 Reminders<span class="rem-badge" id="remBadge" hidden></span></button> <button class="alt" onclick="openSearch()" aria-label="Search case history">🔍 Search case</button></div>
-
-<div class="card noprint">
-  <div class="head">
-    <div><label>Heading</label><input id="title" value="Cause List" placeholder="e.g. Cause List" style="text-align:center;font-weight:700;font-size:18px;color:var(--acc)"></div>
-    <div><label>Date</label><div class="date-nav"><button type="button" class="mv" id="datePrev" onclick="stepDate(-1)" aria-label="Previous date" title="Previous date">◀</button><input id="date" type="date" style="text-align:center"><button type="button" class="mv" id="dateNext" onclick="stepDate(1)" aria-label="Next date" title="Next date">▶</button></div><button type="button" class="alt rem-chip" id="remChip" onclick="openReminders(S.date)">＋ Add reminder for this date</button></div>
-    <div><label>Place</label><input id="place" placeholder="e.g. Krishnanagar" style="text-align:center"></div>
-  </div>
-</div>
-
-<div class="card">
-  <div id="printHead"><h1 id="pTitle"></h1><div id="pSub"></div></div>
-  <div class="tw">
-    <table id="causeTable">
-      <thead><tr>
-        <th>Sl. No.</th><th>Court</th><th>Type</th><th>Case No.</th><th>Parties</th><th>For</th><th>Remarks</th><th class="ac"></th>
-      </tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </div>
-  <div class="bar noprint" style="margin-top:10px">
-    <button class="tl" onclick="addRow()">+ Add case</button>
-    <button class="alt" onclick="addRow(true)">+ Copy last row's court &amp; type</button>
-    <button onclick="sortCourt()" title="Sort rows using the order in Edit dropdown lists → Court options">⇅ Sort by Court List</button>
-    <button class="alt history-btn" id="undoBtn" onclick="historyUndo()" title="Undo last change (Ctrl+Z)" aria-label="Undo last change" disabled>↶ Undo</button>
-    <button class="alt history-btn" id="redoBtn" onclick="historyRedo()" title="Redo last undone change (Ctrl+Y)" aria-label="Redo last undone change" disabled>↷ Redo</button>
-    <span class="sp"></span>
-    <span class="note" id="count"></span>
-  </div>
-  <div class="note noprint" style="margin-top:7px">Court order follows <strong>Edit dropdown lists → Court options</strong> from top to bottom. Courts not in that list are kept at the end; rows within the same court keep their current order.</div>
-  <div class="note noprint" style="margin-top:4px">Tip: Court, Type and For cells are searchable dropdowns — type a few letters, use ↑ / ↓ to choose, then press Enter. Case number and party fields also suggest saved cases as you type.</div>
-</div>
-
-<div id="printRem"></div>
-
-<div class="card noprint">
-  <div class="bar">
-    <label for="printOrientation" style="display:flex;align-items:center;gap:6px;margin:0;color:var(--acc);font-size:14px">
-      Print orientation
-      <select id="printOrientation" onchange="setPrintOrientation(this.value)" style="width:auto;min-width:112px;padding:7px 24px 7px 8px">
-        <option value="portrait">Portrait</option>
-        <option value="landscape">Landscape</option>
-      </select>
-    </label>
-    <button onclick="printCauseList()">Print / Save PDF</button>
-    <label class="pr-opt" title="Include this date's pending reminders in the printout as bullet points"><input type="checkbox" id="prRemPts" onchange="setPrintRem()"> Print reminders as points</label>
-    <button class="alt" onclick="copyText()">Copy as text</button>
-    <button class="alt" onclick="dlCSV()">Download Excel (CSV)</button>
-    <span class="sp"></span>
-    <button class="tl" onclick="saveDay()">Save this day</button>
-    <button class="alt" onclick="newDay()">New list</button>
-  </div>
-  <div class="bar font-bar" style="margin-top:9px">
-    <label for="causeFontFamily" style="display:flex;align-items:center;gap:6px;margin:0;color:var(--acc);font-size:14px">
-      Font
-      <select id="causeFontFamily" onchange="setCauseFontFamily(this.value)" style="width:auto;min-width:150px;padding:7px 24px 7px 8px">
-        <option value="times">Times New Roman</option>
-        <option value="arial">Arial</option>
-        <option value="calibri">Calibri</option>
-        <option value="georgia">Georgia</option>
-        <option value="verdana">Verdana</option>
-      </select>
-    </label>
-    <label for="causeFontSize" style="display:flex;align-items:center;gap:6px;margin:0;color:var(--acc);font-size:14px">
-      Font size
-      <select id="causeFontSize" onchange="setCauseFontSize(this.value)" style="width:auto;min-width:92px;padding:7px 24px 7px 8px">
+#remShade{position:fixed;inset:0;z-index:90;background:rgba(30,g:7px 24px 7px 8px">
         <option value="12">12 px</option>
         <option value="13">13 px</option>
         <option value="14">14 px</option>
