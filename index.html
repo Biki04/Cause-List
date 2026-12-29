@@ -441,6 +441,27 @@ html.locked #welcome{display:block;padding:24px 16px}
 }
 @media screen and (max-width:700px){.brand{width:100%}}
 </style>
+<style>
+/* wrap between words; a single word wider than its whole box is the only exception */
+#causeTable th,#causeTable td,#causeTable td .pv,#causeTable .grow::after,#causeTable .grow textarea{overflow-wrap:break-word!important;word-break:normal!important;hyphens:manual}
+#causeTable .grow{grid-template-columns:minmax(0,1fr)}
+@media screen{
+/* the input lies over its value, so focusing never resizes the cell */
+#causeTable td .cbi,#causeTable td .cbi:not(:focus){position:absolute;inset:0;width:100%;height:100%}
+#causeTable td .cbi:focus{opacity:1;z-index:2;background-color:#fff}
+#causeTable td .cbi:focus+.pv{display:block;visibility:hidden}
+}
+@media screen and (min-width:701px){
+#causeTable{table-layout:fixed;min-width:980px}
+#causeTable th:nth-child(1){width:52px}#causeTable th:nth-child(2){width:10%}#causeTable th:nth-child(3){width:12%}
+#causeTable th:nth-child(4){width:11%}#causeTable th:nth-child(6){width:11%}#causeTable th:nth-child(7){width:13%}
+#causeTable th:nth-child(8){width:104px}
+#causeTable td{min-width:0;max-width:none}
+}
+@media screen and (max-width:700px){#causeTable td .cbi:focus{top:22px;height:calc(100% - 24px)}}
+</style>
+<style>@media screen{#rows td .pv{padding:6px 18px 6px 2px}}
+@media screen and (min-width:701px){#causeTable{min-width:1000px}#causeTable th:nth-child(2){width:11%}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -480,8 +501,6 @@ html.locked #welcome{display:block;padding:24px 16px}
     <span class="sp"></span>
     <span class="note" id="count"></span>
   </div>
-  <div class="note noprint" style="margin-top:7px">Court order follows <strong>Edit dropdown lists → Court options</strong> from top to bottom. Courts not in that list are kept at the end; rows within the same court keep their current order.</div>
-  <div class="note noprint" style="margin-top:4px">Tip: Court, Type and For cells are searchable dropdowns — type a few letters, use ↑ / ↓ to choose, then press Enter. Case number and party fields also suggest saved cases as you type.</div>
 </div>
 
 <div id="printRem"></div>
@@ -528,10 +547,6 @@ html.locked #welcome{display:block;padding:24px 16px}
         <option value="22">22 px</option>
       </select>
     </label>
-    <span class="note">Long text wraps within cells; larger text may increase row height and printed page count.</span>
-  </div>
-  <div class="bar" style="margin-top:10px">
-    <span class="note">Autosaves locally and syncs Google Drive across signed-in devices (background check every 5 seconds). Edit dropdown lists from the side menu.</span>
   </div>
   <div class="lists" id="lists"></div>
 </div>
