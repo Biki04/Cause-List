@@ -409,6 +409,8 @@ html.locked #welcome{display:block;padding:24px 16px}
 #intro+#headCard{animation-name:riseSolid}
 @keyframes riseSolid{from{transform:translateY(40px)}to{transform:none}}
 body{min-height:var(--fit,auto)}
+.menu-top.arrive{animation:arrive .5s ease-out both}
+@keyframes arrive{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
 }
 </style>
 <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAEFUlEQVR42u2bPW8cVRSGn3PvzH46/spiIxIsEplEKEZIdIAoIhoCRRrCL0A0SEHKLwglSKTgF1AhIaVAQpAyEggKCiCCFMFWEiVKQtDKXtvrXe/O3Hso1rYQNN7d2dkJO6fZanXvPPOec95zr0aOnf9EmeAwTHjkAHIAOYAcQA4gBzDBEQz0L8no02gaADxI7LP5/IHpW9P9AfCKHgmIT0yB0+woQQEr2DttZDsGIyMAIL23r0cs8cvTEGULgBQEU4+QzRjs4dNhsBTo+MwBwIE6n0IN2FeDZKsYijWUCiFd7SB9bOx/0QZVlcAanpqt4r0iMmEA/gkilRQwIplKAZW9PaVhhLwqrTiGODtFUL0Sx4IftQK8KtUw5MTcXKa6gHolLIdIuNE3hEMDsCI045jXj9b48q3zeK8Ykw0CznmsNVy6dY1f4ruUpIA7pBHIp8F8GkxCgl4HakFDGR8RbAIpmAiA3kZk8hSgCiJw9fpN1h6sUwotfsRCMAK7kWP52DzvnD3DsMIbEkDPdn7+7c988+MfzEwVcSMmYI2w2ezw9qun9gAoOu4UKIYB5WJIuRji3IgBWKEbeYphMP4U2B86PnrvDT589xUCaxh1KRQgdp756crBHmSIPBgSQO935eTC+MZgGaMCDiyyV9K+YhZIxIkmAkCMIJpiJ0xwrSCpt5GqDUhwrUQA7HQckdOh87Ef/xFaoVq02TBC3682uL/eoRAIo3bEItCNlWfni7y5cnS8Rmg/OrHS6nqcCjriOxMx0ImUTqzjT4F9yZ95psrxuSLWpKMA55WZcpCdNri8UJ7scViVsfiAJIpukJQs5QlVQH4kNukAhkqB/ZPhS59d44ff7jFVLuBHfB5gjNBsd3ntxSWuXDw39BySSA24da/OTzfvMz1VSuVAZKu5S22mkp0ucHqpRn2zlaoCTi/Vxg9gfxy9cvHc+IqYEXSIU6i8Cwwyimc1NI0UsCL/WSgLTlBVB7ooOTQA1V4FXt9uI/+inQUnKCLUG61eXepjIjs0AK9KpRTy6+ojbqz9yUvLT9ONHMYIt+u7bLUdNqWK4jxMly0nayW8KoXA8rC+zXc37lLtsxMF/VJ2Xvng06/54vIFlhZnAVj7a5fVxy2KYTrjcCdSnl+scGqx5wXqjRbvf/wVje1djlQKfXkR6febIWOEnXbEwlyVC2dXeOG5GlFpFmcKKZZIwfouhU6D2w8bXL3+O3cebTBd6f9mSgb5aMoYIYoczXYXr8rxxTmq5SJOdeS1QPcK8U67w4PHGyBCtRRSKgQDudCBjJD3ShBY5mcqCLDVbNHYaiJIKjdDimKMoTZb3asJOrAFH9gJqurBPWBgLVhL2hG74Q8gEzoRenI/PcytcA4gB5ADyAHkACY4/gYL15fOaX5QDAAAAABJRU5ErkJggg==">
@@ -2685,6 +2687,7 @@ if(!ACCT&&!googleIsRemembered()&&localStorage.getItem(GUEST_KEY))useAsGuest();
       root.style.overflowAnchor="none";root.style.scrollBehavior="auto";
       intro.remove();
       fit();
+      if(!calm)document.querySelector(".menu-top").classList.add("arrive");
       window.scrollBy(0,entry.getBoundingClientRect().top-top);   // no jump
       root.style.scrollBehavior="";
       return;
@@ -2692,6 +2695,7 @@ if(!ACCT&&!googleIsRemembered()&&localStorage.getItem(GUEST_KEY))useAsGuest();
     if(calm)return;
     const q=Math.min(1,Math.max(0,scrollY/intro.offsetHeight));
     intro.style.transform="translateY("+q*45+"%) scale("+(1-q*.12)+") rotate("+(-q*3)+"deg)";
+    intro.style.opacity=Math.min(1,Math.max(0,(top-innerHeight*.12)/(innerHeight*.25)));   // fade out before removal
     intro.style.boxShadow=(8-8*q)+"px "+(8-8*q)+"px 0 #111";
   }
   addEventListener("scroll",()=>{if(!wait){wait=true;requestAnimationFrame(step)}},{passive:true});
