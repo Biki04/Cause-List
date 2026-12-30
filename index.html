@@ -462,6 +462,11 @@ html.locked #welcome{display:block;padding:24px 16px}
 </style>
 <style>@media screen{#rows td .pv{padding:6px 18px 6px 2px}}
 @media screen and (min-width:701px){#causeTable{min-width:1000px}#causeTable th:nth-child(2){width:11%}}</style>
+<style>
+#todayBtn[hidden]{display:none}
+.save-group{display:flex;gap:12px;margin-left:auto;justify-content:flex-end}
+@media(max-width:700px){.save-group{width:100%}.bar .save-group button{flex:0 0 auto}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -477,7 +482,7 @@ html.locked #welcome{display:block;padding:24px 16px}
 <div class="card noprint" id="headCard">
   <div class="head">
     <div><label>Heading</label><input id="title" value="Cause List" placeholder="e.g. Cause List" style="text-align:center;font-weight:700;font-size:18px;color:var(--acc)"></div>
-    <div><label>Date</label><div class="date-nav"><button type="button" class="mv" id="datePrev" onclick="stepDate(-1)" aria-label="Previous date" title="Previous date">◀</button><input id="date" type="date" style="text-align:center"><button type="button" class="mv" id="dateNext" onclick="stepDate(1)" aria-label="Next date" title="Next date">▶</button></div><button type="button" class="alt rem-chip" id="remChip" onclick="openReminders(S.date)">＋ Add reminder for this date</button></div>
+    <div><label>Date</label><div class="date-nav"><button type="button" class="mv" id="datePrev" onclick="stepDate(-1)" aria-label="Previous date" title="Previous date">◀</button><input id="date" type="date" style="text-align:center"><button type="button" class="mv" id="dateNext" onclick="stepDate(1)" aria-label="Next date" title="Next date">▶</button></div><button type="button" class="rem-chip" id="todayBtn" onclick="switchToDate(today())" hidden>Today</button><button type="button" class="alt rem-chip" id="remChip" onclick="openReminders(S.date)">＋ Add reminder for this date</button></div>
     <div><label>Place</label><input id="place" placeholder="e.g. Krishnanagar" style="text-align:center"></div>
   </div>
 </div>
@@ -518,11 +523,6 @@ html.locked #welcome{display:block;padding:24px 16px}
     <label class="pr-opt" title="Include this date's pending reminders in the printout as bullet points"><input type="checkbox" id="prRemPts" onchange="setPrintRem()"> Print reminders as points</label>
     <button class="alt" onclick="copyText()">Copy as text</button>
     <button class="alt" onclick="dlXLSX()">Download Excel (.xlsx)</button>
-    <span class="sp"></span>
-    <button class="tl" onclick="saveDay()">Save this day</button>
-    <button class="alt" onclick="newDay()">New list</button>
-  </div>
-  <div class="bar font-bar" style="margin-top:9px">
     <label for="causeFontFamily" style="display:flex;align-items:center;gap:6px;margin:0;color:var(--acc);font-size:14px">
       Font
       <select id="causeFontFamily" onchange="setCauseFontFamily(this.value)" style="width:auto;min-width:150px;padding:7px 24px 7px 8px">
@@ -547,6 +547,7 @@ html.locked #welcome{display:block;padding:24px 16px}
         <option value="22">22 px</option>
       </select>
     </label>
+    <div class="save-group"><button class="tl" onclick="saveDay()">Save this day</button><button class="alt" onclick="newDay()">New list</button></div>
   </div>
   <div class="lists" id="lists"></div>
 </div>
@@ -2690,6 +2691,13 @@ if(!ACCT&&!googleIsRemembered()&&localStorage.getItem(GUEST_KEY))useAsGuest();
   addEventListener("scroll",()=>{if(!wait){wait=true;requestAnimationFrame(step)}},{passive:true});
   window.goEntry=()=>entry.scrollIntoView({behavior:"smooth"});
 })();
+</script>
+<script>
+/* "Today" shows only while another date is open */
+const paintToday=()=>{$("todayBtn").hidden=!S||S.date===today()};
+const remChip0=remChip;remChip=()=>{remChip0();paintToday()};
+window.addEventListener("focus",paintToday);
+paintToday();
 </script>
 </body>
 </html>
