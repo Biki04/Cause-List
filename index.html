@@ -472,9 +472,15 @@ body{min-height:var(--fit,auto)}
 .save-group{display:flex;gap:12px;margin-left:auto;justify-content:flex-end}
 @media(max-width:700px){.save-group{width:100%}.bar .save-group button{flex:0 0 auto}}
 </style>
-<style>@media screen{
-#rows td.pt .pp{grid-template-columns:minmax(0,1fr);justify-items:stretch}
-#rows td.pt .pp>span{text-align:center}
+<style>@media screen and (min-width:701px){
+.wrap{max-width:min(1500px,100%)}
+#causeTable th:nth-child(1){width:44px}
+#causeTable th:nth-child(2){width:9%}
+#causeTable th:nth-child(3){width:10%}
+#causeTable th:nth-child(4){width:9%}
+#causeTable th:nth-child(6){width:9%}
+#causeTable th:nth-child(7){width:10%}
+#causeTable th:nth-child(8){width:96px}
 }</style>
 </head>
 <body>
