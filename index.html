@@ -482,6 +482,27 @@ body{min-height:var(--fit,auto)}
 #causeTable th:nth-child(7){width:10%}
 #causeTable th:nth-child(8){width:96px}
 }</style>
+<style>@media screen{
+#causeTable .grow::after,#causeTable .grow textarea{padding:4px}
+#rows td .pv{padding-top:3px;padding-bottom:3px}
+#rows td.ac button{margin:2px 1px}
+}
+@media screen and (min-width:701px){
+#causeTable thead th{padding:5px 4px}
+#causeTable #rows td{padding:2px}
+#causeTable #rows td.ac{white-space:nowrap;text-align:center}
+#causeTable th:nth-child(8){width:112px}
+}
+@media screen and (max-width:700px){
+#causeTable #rows tr{margin-bottom:10px}
+#causeTable #rows td{padding:2px 4px}
+#causeTable #rows td::before{line-height:1.2}
+#causeTable #rows td.sl{padding:1px 4px}
+}</style>
+<style>@media screen and (min-width:701px){
+.wrap>#headCard,.wrap>.card:has(#causeTable),.wrap>.card:has(#causeTable)~.card{width:100%;max-width:1100px;margin-left:auto;margin-right:auto}
+#causeTable{min-width:880px!important}
+}</style>
 </head>
 <body>
 <div class="wrap">
@@ -507,7 +528,7 @@ body{min-height:var(--fit,auto)}
   <div class="tw">
     <table id="causeTable">
       <thead><tr>
-        <th>Sl. No.</th><th>Court</th><th>Type</th><th>Case No.</th><th>Parties</th><th>For</th><th>Remarks</th><th class="ac"></th>
+        <th>Sl. No.</th><th>Court</th><th>Type</th><th>Case No.</th><th>Parties</th><th>For</th><th>Remarks</th><th class="ac">Options</th>
       </tr></thead>
       <tbody id="rows"></tbody>
     </table>
