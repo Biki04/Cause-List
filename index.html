@@ -503,6 +503,8 @@ body{min-height:var(--fit,auto)}
 .wrap>#headCard,.wrap>.card:has(#causeTable),.wrap>.card:has(#causeTable)~.card{width:100%;max-width:1100px;margin-left:auto;margin-right:auto}
 #causeTable{min-width:880px!important}
 }</style>
+<link href="https://fonts.googleapis.com/css2?family=Cascadia+Code:wght@400;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>#causeTable td:not(.sl),#causeTable td input,#causeTable td textarea,#causeTable .pv,#causeTable .grow::after,body.print-rem #printRem{font-weight:var(--cause-font-weight,revert-layer)!important}</style>
 </head>
 <body>
 <div class="wrap">
@@ -518,7 +520,7 @@ body{min-height:var(--fit,auto)}
 <div class="card noprint" id="headCard">
   <div class="head">
     <div><label>Heading</label><input id="title" value="Cause List" placeholder="e.g. Cause List" style="text-align:center;font-weight:700;font-size:18px;color:var(--acc)"></div>
-    <div><label>Date</label><div class="date-nav"><button type="button" class="mv" id="datePrev" onclick="stepDate(-1)" aria-label="Previous date" title="Previous date">◀</button><input id="date" type="date" style="text-align:center"><button type="button" class="mv" id="dateNext" onclick="stepDate(1)" aria-label="Next date" title="Next date">▶</button></div><button type="button" class="rem-chip" id="todayBtn" onclick="switchToDate(today())" hidden>Today</button><button type="button" class="alt rem-chip" id="remChip" onclick="openReminders(S.date)">＋ Add reminder for this date</button></div>
+    <div><label>Date</label><div class="date-nav"><button type="button" class="mv" id="datePrev" onclick="stepDate(-1)" aria-label="Previous date" title="Previous date">◀</button><input id="date" type="date" style="text-align:center"><button type="button" class="mv" id="dateNext" onclick="stepDate(1)" aria-label="Next date" title="Next date">▶</button></div><button type="button" class="alt rem-chip" id="todayBtn" onclick="switchToDate(today())" hidden>Today</button><button type="button" class="alt rem-chip" id="remChip" onclick="openReminders(S.date)">＋ Add reminder for this date</button></div>
     <div><label>Place</label><input id="place" placeholder="e.g. Krishnanagar" style="text-align:center"></div>
   </div>
 </div>
@@ -567,6 +569,9 @@ body{min-height:var(--fit,auto)}
         <option value="calibri">Calibri</option>
         <option value="georgia">Georgia</option>
         <option value="verdana">Verdana</option>
+        <option value="courierbold">Courier New Bold</option>
+        <option value="lucida">Lucida Console</option>
+        <option value="cascadia">Cascadia Code</option>
       </select>
     </label>
     <label for="causeFontSize" style="display:flex;align-items:center;gap:6px;margin:0;color:var(--acc);font-size:14px">
@@ -2568,7 +2573,10 @@ const CAUSE_FONTS={
   arial:"Arial,Helvetica,sans-serif",
   calibri:"Calibri,Arial,sans-serif",
   georgia:"Georgia,serif",
-  verdana:"Verdana,Geneva,sans-serif"
+  verdana:"Verdana,Geneva,sans-serif",
+  courierbold:"'Courier New','Courier Prime',Courier,monospace",
+  lucida:"'Lucida Console','Lucida Sans Typewriter','DejaVu Sans Mono',monospace",
+  cascadia:"'Cascadia Code','Cascadia Mono',Consolas,monospace"
 };
 const CAUSE_SIZES=[12,13,14,15,16,17,18,20,22];
 function applyCauseTypography(family,size,save=true){
@@ -2576,6 +2584,7 @@ function applyCauseTypography(family,size,save=true){
   const n=CAUSE_SIZES.includes(Number(size))?Number(size):14;
   document.documentElement.style.setProperty("--cause-font-family",CAUSE_FONTS[f]);
   document.documentElement.style.setProperty("--cause-font-size",n+"px");
+  document.documentElement.style.setProperty("--cause-font-weight",f==="courierbold"?"700":"");
   const ff=document.getElementById("causeFontFamily"),fs=document.getElementById("causeFontSize");
   if(ff)ff.value=f;if(fs)fs.value=String(n);
   if(save){try{localStorage.setItem(CAUSE_STYLE_KEY,JSON.stringify({family:f,size:n}))}catch(e){}}
